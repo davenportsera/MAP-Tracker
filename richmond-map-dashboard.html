@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Richmond Mayoral Action Plan — KPI Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --richmond-red:#B01C2E;--richmond-navy:#1B2A4A;--richmond-gold:#C8943A;
+  --richmond-red-light:#F9EAEC;--richmond-navy-light:#EEF1F7;
+  --bg:#F5F4F0;--surface:#FFFFFF;--surface2:#F9F8F5;
+  --border:rgba(27,42,74,0.12);--border-strong:rgba(27,42,74,0.25);
+  --text-primary:#1B2A4A;--text-secondary:#5A6478;--text-muted:#8E97A8;
+  --success:#2D7A4F;--success-bg:#EBF5EF;
+  --warning:#A0640C;--warning-bg:#FDF3E3;
+  --danger:#B01C2E;--danger-bg:#F9EAEC;
+  --neutral:#5A6478;--neutral-bg:#F0EFF0;
+  --shadow-sm:0 1px 3px rgba(27,42,74,.08),0 1px 2px rgba(27,42,74,.04);
+  --shadow-md:0 4px 12px rgba(27,42,74,.1),0 2px 4px rgba(27,42,74,.05);
+  --radius:10px;--radius-lg:14px;
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-sans:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);min-height:100vh;font-size:14px;line-height:1.6}
+.app-shell{display:flex;flex-direction:column;min-height:100vh}
+/* TOPBAR */
+.topbar{background:var(--richmond-navy);color:white;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--richmond-red)}
+.topbar-brand{display:flex;align-items:center;gap:12px}
+.topbar-seal{width:36px;height:36px;background:var(--richmond-red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;color:white;letter-spacing:.5px;flex-shrink:0}
+.topbar-title{font-family:var(--font-display);font-size:18px;color:white;line-height:1.2}
+.topbar-subtitle{font-size:11px;color:rgba(255,255,255,.6);font-weight:300;letter-spacing:.8px;text-transform:uppercase}
+.topbar-nav{display:flex;gap:4px;align-items:center}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:7px 16px;border-radius:6px;cursor:pointer;font-family:var(--font-sans);font-size:13px;font-weight:500;transition:all .15s}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:white}
+.nav-btn.active{background:var(--richmond-red);border-color:var(--richmond-red);color:white}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--richmond-gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;flex-shrink:0}
+.user-role-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;background:rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+/* VIEWS */
+.view{display:none;flex:1}.view.active{display:block}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--richmond-navy) 0%,#243459 100%);color:white;padding:40px 32px 32px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:rgba(176,28,46,.15)}
+.hero::after{content:'';position:absolute;bottom:-80px;left:30%;width:200px;height:200px;border-radius:50%;background:rgba(200,148,58,.1)}
+.hero-inner{position:relative;z-index:1;max-width:1200px;margin:0 auto}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--richmond-gold);margin-bottom:10px}
+.hero-title{font-family:var(--font-display);font-size:38px;line-height:1.15;margin-bottom:12px;color:white}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.7);max-width:540px;line-height:1.7;font-weight:300}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
+.hero-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:16px}
+.hero-stat-val{font-family:var(--font-display);font-size:28px;color:white;line-height:1;margin-bottom:4px}
+.hero-stat-lbl{font-size:12px;color:rgba(255,255,255,.6);font-weight:400}
+/* DASHBOARD */
+.dashboard-body{max-width:1200px;margin:0 auto;padding:32px 24px}
+.pillar-tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:4px;overflow-x:auto;margin-bottom:28px;box-shadow:var(--shadow-sm)}
+.pillar-tab{background:transparent;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:500;color:var(--text-secondary);white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:6px}
+.pillar-tab:hover{background:var(--surface2);color:var(--text-primary)}
+.pillar-tab.active{background:var(--richmond-navy);color:white}
+.pillar-icon{font-size:13px}
+.pillar-content{display:none}.pillar-content.active{display:block}
+.pillar-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;box-shadow:var(--shadow-sm)}
+.pillar-number{font-family:var(--font-display);font-size:36px;color:var(--richmond-red);line-height:1;flex-shrink:0;width:48px}
+.pillar-header-text h2{font-family:var(--font-display);font-size:22px;color:var(--richmond-navy);margin-bottom:4px}
+.pillar-header-text p{font-size:13.5px;color:var(--text-secondary);line-height:1.6}
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+/* GOAL CARD */
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .2s,border-color .2s}
+.goal-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong)}
+.goal-card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.goal-label{font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--richmond-red);margin-bottom:4px}
+.goal-title{font-weight:600;font-size:14px;color:var(--text-primary);line-height:1.4}
+.status-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;flex-shrink:0}
+.status-not-started{background:#F3F4F6;color:#6B7280}
+.status-on-track{background:#DCFCE7;color:#166534}
+.status-off-track{background:#FEF9C3;color:#854D0E}
+.status-at-risk{background:#FEE2E2;color:#991B1B}
+.status-achieved{background:#BBF7D0;color:#14532D}
+.status-not-achieved{background:#F3E8FF;color:#6B21A8}
+.status-canceled{background:#E5E7EB;color:#374151}
+/* goal card body */
+.goal-card-body{padding:16px 20px}
+/* METRIC ROW — clickable */
+.metric-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;border:1px solid transparent;margin:2px 0;gap:10px;cursor:pointer;transition:all .14s;text-decoration:none;color:inherit}
+.metric-row:hover{background:var(--richmond-navy-light);border-color:var(--border)}
+.metric-name{font-size:12.5px;color:var(--text-secondary);flex:1;line-height:1.4}
+.metric-value-wrap{text-align:right;flex-shrink:0}
+.metric-value{font-size:15px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.metric-target{font-size:11px;color:var(--text-muted)}
+.metric-trend{font-size:11px;font-weight:600;padding:2px 7px;border-radius:12px;flex-shrink:0}
+.trend-up{background:var(--success-bg);color:var(--success)}
+.trend-up-bad{background:var(--danger-bg);color:var(--danger)}
+.trend-down{background:var(--danger-bg);color:var(--danger)}
+.trend-flat{background:var(--neutral-bg);color:var(--neutral)}
+.trend-good-down{background:var(--success-bg);color:var(--success)}
+.metric-icons{display:flex;gap:3px;align-items:center;flex-shrink:0}
+.metric-icon-badge{font-size:10.5px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:2px 6px;color:var(--text-muted)}
+/* PROGRESS */
+.progress-wrap{margin-top:12px}
+.progress-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted);margin-bottom:5px}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.progress-green{background:var(--success)}
+.progress-amber{background:var(--richmond-gold)}
+.progress-red{background:var(--richmond-red)}
+/* SEGMENTED STATUS BAR */
+.status-dist-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px;margin-bottom:6px}
+.status-dist-segment{height:100%;transition:width .4s ease;min-width:0}
+.status-dist-legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}
+.status-dist-legend-item{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--text-muted);white-space:nowrap}
+.status-dist-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;box-shadow:var(--shadow-sm)}
+.chart-card h3{font-family:var(--font-display);font-size:16px;color:var(--richmond-navy);margin-bottom:4px}
+.chart-card .chart-sub{font-size:12px;color:var(--text-muted);margin-bottom:16px}
+.last-updated{font-size:11px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:4px}
+/* METRIC DETAIL */
+.metric-detail-view{max-width:860px;margin:0 auto;padding:32px 24px}
+.metric-back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);background:none;border:none;cursor:pointer;font-family:var(--font-sans);padding:6px 0;margin-bottom:20px;transition:color .15s}
+.metric-back-btn:hover{color:var(--richmond-navy)}
+.metric-detail-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 32px;box-shadow:var(--shadow-sm);margin-bottom:20px}
+.metric-detail-eyebrow{font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--richmond-red);margin-bottom:6px}
+.metric-detail-title{font-family:var(--font-display);font-size:28px;color:var(--richmond-navy);margin-bottom:16px;line-height:1.2}
+.metric-detail-meta{display:flex;flex-wrap:wrap;gap:10px}
+.metric-meta-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px}
+.metric-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.metric-detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;box-shadow:var(--shadow-sm)}
+.metric-detail-card-full{grid-column:1/-1}
+.mdc-label{font-size:10.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.mdc-value{font-size:15px;font-weight:500;color:var(--text-primary);line-height:1.5}
+.mdc-big-value{font-family:var(--font-display);font-size:34px;color:var(--richmond-navy);line-height:1;margin-bottom:4px}
+.mdc-sub{font-size:12px;color:var(--text-muted);margin-top:4px}
+.metric-description{font-size:14px;color:var(--text-secondary);line-height:1.75}
+.dept-chips,.partner-chips-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.dept-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;background:var(--richmond-navy-light);color:var(--richmond-navy);border:1px solid var(--border);border-radius:20px;padding:4px 11px}
+.partner-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 11px;color:var(--text-secondary);text-decoration:none;transition:all .15s}
+a.partner-chip:hover{background:var(--richmond-navy);color:white;border-color:var(--richmond-navy)}
+.resource-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.resource-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;text-decoration:none;border:1px solid var(--border-strong);color:var(--richmond-navy);background:var(--richmond-navy-light);transition:all .15s;cursor:pointer;line-height:1}
+.resource-btn:hover{background:var(--richmond-navy);color:white;border-color:var(--richmond-navy)}
+.resource-btn.pdf-btn{background:var(--richmond-red-light);border-color:rgba(176,28,46,.25);color:var(--richmond-red)}
+.resource-btn.pdf-btn:hover{background:var(--richmond-red);color:white;border-color:var(--richmond-red)}
+/* ADMIN */
+.admin-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 63px)}
+.admin-sidebar{background:var(--richmond-navy);color:white;padding:24px 16px;display:flex;flex-direction:column;gap:2px}
+.admin-sidebar-title{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);padding:0 8px;margin-bottom:8px}
+.sidebar-item{background:transparent;border:none;color:rgba(255,255,255,.7);padding:9px 10px;border-radius:7px;cursor:pointer;font-family:var(--font-sans);font-size:13px;text-align:left;transition:all .15s;display:flex;align-items:center;gap:8px}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:white}
+.sidebar-item.active{background:rgba(255,255,255,.15);color:white;font-weight:500}
+.sidebar-divider{height:1px;background:rgba(255,255,255,.1);margin:12px 0}
+.admin-main{padding:28px 32px;background:var(--bg);overflow-y:auto}
+.admin-panel{display:none}.admin-panel.active{display:block}
+.panel-title{font-family:var(--font-display);font-size:24px;color:var(--richmond-navy);margin-bottom:6px}
+.panel-desc{font-size:13.5px;color:var(--text-secondary);margin-bottom:24px}
+.admin-table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.admin-table thead{background:var(--richmond-navy);color:white}
+.admin-table th{padding:12px 16px;font-size:11.5px;font-weight:600;letter-spacing:.5px;text-align:left}
+.admin-table td{padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:var(--surface2)}
+.admin-table .metric-cell{max-width:280px}
+.admin-table .pillar-tag{font-size:10px;font-weight:600;background:var(--richmond-navy-light);color:var(--richmond-navy);padding:2px 8px;border-radius:10px;white-space:nowrap}
+.edit-input{border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:13px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);width:110px;outline:none;transition:border-color .15s}
+.edit-input:focus{border-color:var(--richmond-red);box-shadow:0 0 0 3px rgba(176,28,46,.1)}
+select.edit-input{cursor:pointer}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
+.btn-primary{background:var(--richmond-red);color:white}.btn-primary:hover{background:#96182A}
+.btn-navy{background:var(--richmond-navy);color:white}.btn-navy:hover{background:#131f38}
+.btn-outline{background:transparent;color:var(--text-primary);border:1px solid var(--border-strong)}.btn-outline:hover{background:var(--surface2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;letter-spacing:.3px}
+.form-control{width:100%;border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:13.5px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);outline:none;transition:border-color .15s}
+.form-control:focus{border-color:var(--richmond-red);box-shadow:0 0 0 3px rgba(176,28,46,.1)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);cursor:pointer;padding:4px 0}
+.form-check input[type=checkbox]{width:15px;height:15px;accent-color:var(--richmond-red);cursor:pointer}
+/* CSV */
+.csv-zone{border:2px dashed var(--border-strong);border-radius:var(--radius-lg);padding:40px;text-align:center;background:var(--surface);cursor:pointer;transition:all .2s;margin-bottom:16px}
+.csv-zone:hover,.csv-zone.drag-over{border-color:var(--richmond-red);background:var(--richmond-red-light)}
+.csv-zone-icon{font-size:36px;margin-bottom:12px}
+.csv-zone-title{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:6px}
+.csv-zone-sub{font-size:13px;color:var(--text-muted)}
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--richmond-navy);color:white;padding:12px 18px;border-radius:9px;font-size:13.5px;box-shadow:var(--shadow-md);animation:slideIn .2s ease,fadeOut .3s ease 2.7s forwards;max-width:320px;border-left:3px solid var(--richmond-gold)}
+.toast.success{border-left-color:#2D7A4F}.toast.error{border-left-color:var(--richmond-red)}
+@keyframes slideIn{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(20px)}}
+/* HISTORY */
+.history-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.history-table th{padding:8px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.history-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+.history-table tr:last-child td{border-bottom:none}
+/* FILTERS */
+.filter-row{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.filter-select{border:1px solid var(--border);border-radius:7px;padding:7px 30px 7px 12px;font-size:13px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235A6478' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.search-input{border:1px solid var(--border);border-radius:7px;padding:7px 12px;font-size:13px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);outline:none;min-width:220px}
+.search-input:focus,.filter-select:focus{border-color:var(--richmond-red)}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(27,42,74,.55);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:28px;max-width:580px;width:90%;box-shadow:var(--shadow-md);max-height:88vh;overflow-y:auto}
+.modal-title{font-family:var(--font-display);font-size:20px;color:var(--richmond-navy);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.modal-section{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.modal-section-title{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--richmond-navy);margin-bottom:12px}
+/* RESOURCE/PARTNER ROWS */
+.resource-list,.partner-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.resource-item{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px}
+.resource-item select,.resource-item input[type=text],.resource-item input[type=url]{font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-family:var(--font-sans);background:var(--surface);color:var(--text-primary);outline:none}
+.resource-item select{width:100px;flex-shrink:0}
+.resource-item input[type=text],.resource-item input[type=url]{flex:1;min-width:0}
+.resource-item select:focus,.resource-item input:focus{border-color:var(--richmond-red)}
+.resource-file-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+.resource-file-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:5px;font-size:12px;font-weight:500;background:var(--richmond-red-light);color:var(--richmond-red);border:1px solid rgba(176,28,46,.25);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.resource-file-btn:hover{background:var(--richmond-red);color:white}
+.resource-file-name{font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.resource-remove{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:0 4px;line-height:1;transition:color .15s;flex-shrink:0}
+.resource-remove:hover{color:var(--richmond-red)}
+.partner-item{display:flex;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px}
+.partner-name-input{flex:1;font-size:12.5px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;font-family:var(--font-sans);background:var(--surface);color:var(--text-primary);outline:none;min-width:0}
+.partner-url-input{width:170px;font-size:12.5px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;font-family:var(--font-sans);background:var(--surface);color:var(--text-primary);outline:none}
+.partner-name-input:focus,.partner-url-input:focus{border-color:var(--richmond-red)}
+.rc-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text-muted);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:2px 7px}
+/* INFO TOOLTIP */
+.info-icon-wrap{position:relative;display:inline-flex;align-items:center;margin-left:5px;vertical-align:middle}
+.info-icon{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--text-muted);color:white;font-size:9px;font-weight:700;cursor:default;line-height:1;flex-shrink:0;font-style:normal}
+.info-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--richmond-navy);color:white;font-size:12px;font-weight:400;line-height:1.5;padding:9px 12px;border-radius:7px;white-space:normal;width:240px;box-shadow:var(--shadow-md);z-index:700;pointer-events:none}
+.info-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--richmond-navy)}
+.info-icon-wrap:hover .info-tooltip{display:block}
+.field-help{font-size:11.5px;color:var(--text-muted);margin-top:5px;line-height:1.4}
+.dept-multiselect{position:relative}
+.dept-trigger{width:100%;border:1px solid var(--border);border-radius:7px;padding:9px 32px 9px 12px;font-size:13.5px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .15s;min-height:42px}
+.dept-trigger:focus,.dept-trigger.open{border-color:var(--richmond-red);box-shadow:0 0 0 3px rgba(176,28,46,.1);outline:none}
+.dept-trigger-text{flex:1;font-size:13px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-trigger-text.placeholder{color:var(--text-muted)}
+.dept-trigger-arrow{font-size:10px;color:var(--text-muted);flex-shrink:0;transition:transform .15s}
+.dept-trigger.open .dept-trigger-arrow{transform:rotate(180deg)}
+.dept-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-md);z-index:600;max-height:240px;overflow-y:auto}
+.dept-dropdown.open{display:block}
+.dept-search-wrap{padding:8px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface)}
+.dept-search{width:100%;border:1px solid var(--border);border-radius:5px;padding:6px 10px;font-size:12.5px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface2);outline:none}
+.dept-search:focus{border-color:var(--richmond-red)}
+.dept-option{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--text-primary);transition:background .1s}
+.dept-option:hover{background:var(--richmond-navy-light)}
+.dept-option input[type=checkbox]{width:14px;height:14px;accent-color:var(--richmond-red);cursor:pointer;flex-shrink:0}
+.dept-option.selected{background:var(--richmond-navy-light);font-weight:500}
+.dept-selected-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.dept-selected-chip{display:inline-flex;align-items:center;gap:4px;background:var(--richmond-navy-light);color:var(--richmond-navy);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:500}
+.dept-chip-remove{background:none;border:none;cursor:pointer;color:var(--richmond-navy);font-size:13px;line-height:1;padding:0 0 0 2px;opacity:.6;transition:opacity .15s}
+.dept-chip-remove:hover{opacity:1}
+/* AUTH */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.auth-card{background:var(--surface);border-radius:var(--radius-lg);padding:40px;max-width:400px;width:90%;box-shadow:var(--shadow-md);border:1px solid var(--border)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-seal{width:56px;height:56px;background:var(--richmond-red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:20px;color:white;margin:0 auto 10px}
+.auth-logo-title{font-family:var(--font-display);font-size:22px;color:var(--richmond-navy)}
+.auth-logo-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:8px;padding:3px;gap:2px;margin-bottom:22px}
+.auth-tab{flex:1;padding:7px;border:none;background:transparent;border-radius:6px;cursor:pointer;font-family:var(--font-sans);font-size:13px;font-weight:500;color:var(--text-secondary);transition:all .15s}
+.auth-tab.active{background:var(--surface);color:var(--richmond-navy);box-shadow:var(--shadow-sm)}
+.auth-error{background:var(--danger-bg);color:var(--danger);border-radius:7px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.auth-info{background:var(--success-bg);color:var(--success);border-radius:7px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+/* USERS */
+.user-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.user-info{display:flex;align-items:center;gap:12px}
+.user-avatar-sm{width:36px;height:36px;border-radius:50%;background:var(--richmond-navy-light);color:var(--richmond-navy);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.user-detail-name{font-size:14px;font-weight:600;color:var(--text-primary)}
+.user-detail-email{font-size:12px;color:var(--text-muted)}
+.role-select{border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12.5px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);outline:none;cursor:pointer}
+/* MISC */
+.tag{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.empty-state{text-align:center;padding:48px;color:var(--text-muted)}
+.empty-state .es-icon{font-size:32px;margin-bottom:12px}
+/* MEASURE TYPE — modal type selector */
+.measure-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.measure-type-card{border:2px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:all .15s;background:var(--surface)}
+.measure-type-card:hover{border-color:var(--richmond-navy);background:var(--richmond-navy-light)}
+.measure-type-card.selected{border-color:var(--richmond-red);background:var(--richmond-red-light)}
+.mt-card-icon{font-size:18px;margin-bottom:4px}
+.mt-card-name{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.mt-card-desc{font-size:11.5px;color:var(--text-muted);line-height:1.4}
+/* MEASURE TYPE — binary toggle */
+.toggle-wrap{display:flex;align-items:center;gap:12px;padding:10px 0}
+.toggle-switch{position:relative;width:48px;height:26px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--border-strong);border-radius:13px;cursor:pointer;transition:background .2s}
+.toggle-slider::before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle-switch input:checked+.toggle-slider{background:var(--success)}
+.toggle-switch input:checked+.toggle-slider::before{transform:translateX(22px)}
+.toggle-label{font-size:14px;color:var(--text-primary);font-weight:500}
+/* MEASURE TYPE — achieved banner on detail page */
+.achieved-banner{display:flex;align-items:center;gap:14px;background:var(--success-bg);border:1px solid rgba(45,122,79,.25);border-radius:var(--radius-lg);padding:18px 24px;margin-bottom:16px}
+.achieved-check{width:44px;height:44px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.achieved-check svg{width:22px;height:22px}
+.achieved-text-main{font-family:var(--font-display);font-size:20px;color:var(--success)}
+.achieved-text-sub{font-size:13px;color:var(--success);opacity:.8}
+/* MEASURE TYPE — bullet chart (target vs actual) */
+.bullet-chart-wrap{margin-top:8px}
+.bullet-track{position:relative;height:28px;background:#e8ecf0;border-radius:6px;overflow:visible;margin:20px 0 30px}
+.bullet-actual{position:absolute;top:4px;bottom:4px;left:0;background:var(--richmond-navy);border-radius:4px;transition:width .6s ease}
+.bullet-target-line{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--richmond-red);border-radius:2px}
+.bullet-target-label{position:absolute;top:-22px;font-size:10px;font-weight:600;color:var(--richmond-red);white-space:nowrap;transform:translateX(-50%)}
+.bullet-actual-label{position:absolute;bottom:-22px;font-size:10px;font-weight:600;color:var(--richmond-navy);white-space:nowrap;transform:translateX(-50%)}
+.bullet-legend{display:flex;gap:16px;font-size:12px;color:var(--text-muted);margin-top:8px}
+.bullet-legend span{display:flex;align-items:center;gap:5px}
+.bullet-legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+/* MEASURE TYPE — no data state */
+.no-data-state{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:14px 18px;color:var(--text-muted);font-size:13px;margin:8px 0}
+/* MEASURE TYPE — directional change / sparkline */
+.sparkline-wrap{position:relative;margin-top:4px}
+.delta-badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.delta-up{background:var(--success-bg);color:var(--success)}
+.delta-down{background:var(--danger-bg);color:var(--danger)}
+.delta-flat{background:var(--neutral-bg);color:var(--neutral)}
+/* MEASURE TYPE — new value entry history */
+.value-history-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface);margin-top:8px}
+.value-history-item{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.value-history-item:last-child{border-bottom:none}
+.value-history-val{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.value-history-date{font-size:11.5px;color:var(--text-muted)}
+.value-add-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.value-add-input{flex:1;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:var(--font-sans);color:var(--text-primary);background:var(--surface);outline:none}
+.value-add-input:focus{border-color:var(--richmond-red)}
+/* MEASURE TYPE — stage pipeline on detail page */
+.stage-pipeline{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-top:8px}
+.stage-node{display:flex;align-items:center;gap:0}
+.stage-pill{padding:7px 18px;border-radius:20px;font-size:12.5px;font-weight:600;border:2px solid var(--border);background:var(--surface2);color:var(--text-muted);white-space:nowrap;transition:all .2s}
+.stage-pill.stage-done{background:var(--success-bg);border-color:rgba(45,122,79,.3);color:var(--success)}
+.stage-pill.stage-active{background:var(--richmond-navy);border-color:var(--richmond-navy);color:white;box-shadow:0 2px 8px rgba(27,42,74,.2)}
+.stage-arrow{font-size:14px;color:var(--text-muted);padding:0 4px;flex-shrink:0}
+/* Goal card measure-type badge on metric rows */
+.mt-badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--neutral-bg);color:var(--text-muted);flex-shrink:0;letter-spacing:.3px;text-transform:uppercase}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{display:flex;flex-direction:row;overflow-x:auto;padding:12px;gap:4px}.admin-sidebar-title,.sidebar-divider{display:none}.hero-stats{grid-template-columns:repeat(2,1fr)}.goals-grid{grid-template-columns:1fr}.metric-detail-grid{grid-template-columns:1fr}.measure-type-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.hero-title{font-size:26px}.pillar-tab{font-size:11px;padding:8px 10px}.hero-stats{grid-template-columns:repeat(2,1fr)}.topbar-subtitle{display:none}.form-grid{grid-template-columns:1fr}.metric-detail-header{padding:20px}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen" class="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-seal">RVA</div>
+      <div class="auth-logo-title">Mayoral Action Plan</div>
+      <div class="auth-logo-sub">City of Richmond, Virginia · 2025</div>
+    </div>
+    <div id="auth-error" class="auth-error" style="display:none"></div>
+    <div id="auth-info" class="auth-info" style="display:none"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="auth-login">
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="login-email" placeholder="you@richmond.gov"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In</button>
+    </div>
+    <div id="auth-register" style="display:none">
+      <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" id="reg-name" placeholder="Jane Smith"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="reg-email" placeholder="you@richmond.gov"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" id="reg-password" placeholder="Min 6 characters"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doRegister()">Create Account</button>
+    </div>
+    <p style="margin-top:16px;font-size:12px;color:var(--text-muted);text-align:center">Public dashboard available <a href="#" onclick="enterPublicMode()" style="color:var(--richmond-red)">without login</a></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-shell" id="main-app" style="display:none">
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-seal">RVA</div>
+    <div><div class="topbar-title">Mayoral Action Plan</div><div class="topbar-subtitle">City of Richmond, Virginia · Established 2025</div></div>
+  </div>
+  <nav class="topbar-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" id="nav-admin" style="display:none" onclick="switchView('admin',this)">Admin</button>
+    <div id="topbar-user-area" style="display:flex;align-items:center;gap:8px;margin-left:8px"></div>
+  </nav>
+</header>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Performance Dashboard · Updated <span id="last-update-text">—</span></div>
+      <h1 class="hero-title">Building a Thriving Richmond</h1>
+      <p class="hero-sub">Tracking progress across 7 pillars of the Mayoral Action Plan, with goals and key performance indicators for every initiative.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val">7</div><div class="hero-stat-lbl">Strategic Pillars</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="stat-goals">—</div><div class="hero-stat-lbl">Goals Tracked</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="stat-metrics">—</div><div class="hero-stat-lbl">Metrics Monitored</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="stat-ontrack">—</div><div class="hero-stat-lbl">Goals Achieved</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-body">
+    <div class="chart-card">
+      <h3>Overall Progress by Pillar</h3>
+      <div class="chart-sub">Composite goal completion rate across all 7 pillars</div>
+      <div style="position:relative;height:200px"><canvas id="overviewChart"></canvas></div>
+    </div>
+    <div class="pillar-tabs" id="pillar-tabs-container"></div>
+    <div id="pillar-contents"></div>
+  </div>
+</div>
+
+<!-- METRIC DETAIL -->
+<div id="view-metric" class="view">
+  <div class="metric-detail-view" id="metric-detail-inner"></div>
+</div>
+
+<!-- GOAL DETAIL -->
+<div id="view-goal-detail" class="view">
+  <div class="metric-detail-view" id="goal-detail-inner"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="view-admin" class="view">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div class="admin-sidebar-title">Management</div>
+      <button class="sidebar-item active" onclick="switchPanel('metrics',this)">📊 Update Metrics</button>
+      <button class="sidebar-item" onclick="switchPanel('goals',this)">🎯 Goal Status</button>
+      <button class="sidebar-item" onclick="switchPanel('import',this)">📥 CSV Import</button>
+      <button class="sidebar-item" onclick="switchPanel('history',this)">📅 History Log</button>
+      <button class="sidebar-item" onclick="switchPanel('users',this)">👥 Users</button>
+      <div class="sidebar-divider"></div>
+      <div class="admin-sidebar-title">Quick Actions</div>
+      <button class="sidebar-item" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="sidebar-item" id="reset-data-btn" style="display:none" onclick="confirmResetData()">↺ Reset Data</button>
+    </div>
+    <div class="admin-main">
+      <div id="panel-metrics" class="admin-panel active">
+        <div class="panel-title">Update Metrics</div>
+        <div class="panel-desc">Edit current values, targets, and details for all tracked metrics.</div>
+        <div class="filter-row">
+          <input type="text" class="search-input" placeholder="Search metrics…" id="metric-search" oninput="renderMetricsTable()">
+          <select class="filter-select" id="pillar-filter" onchange="renderMetricsTable()"><option value="">All Pillars</option></select>
+          <select class="filter-select" id="status-filter" onchange="renderMetricsTable()">
+            <option value="">All Statuses</option>
+            <option value="not-started">Not Started</option>
+            <option value="on-track">On Track</option>
+            <option value="off-track">Off Track</option>
+            <option value="at-risk">At Risk</option>
+            <option value="achieved">Achieved</option>
+            <option value="not-achieved">Not Achieved</option>
+            <option value="canceled">Canceled</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>Pillar</th><th>Goal</th><th class="metric-cell">Metric</th><th>Type</th><th>Baseline</th><th>Current Value</th><th>Trend</th><th>Status</th><th>Extras</th><th>Actions</th></tr></thead>
+            <tbody id="metrics-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="panel-goals" class="admin-panel">
+        <div class="panel-title">Goal Status &amp; Progress</div>
+        <div class="panel-desc">Update goal status. Progress is auto-calculated from metrics by default — uncheck to enter manually.</div>
+        <div id="goal-status-grid"></div>
+      </div>
+      <div id="panel-import" class="admin-panel">
+        <div class="panel-title">CSV Import</div>
+        <div class="panel-desc">Upload a CSV file to bulk-update metric values. Download the template first.</div>
+        <div class="btn-row"><button class="btn btn-outline" onclick="downloadTemplate()">⬇ Download CSV Template</button></div>
+        <div class="csv-zone" id="csv-zone" onclick="document.getElementById('csv-file').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+          <div class="csv-zone-icon">📄</div>
+          <div class="csv-zone-title">Drop CSV file here or click to browse</div>
+          <div class="csv-zone-sub">Accepts .csv files with columns: metric_id, current_value, target, trend, status</div>
+        </div>
+        <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleFileInput(event)">
+        <div id="csv-preview" style="display:none">
+          <div class="divider"></div>
+          <div style="font-weight:600;margin-bottom:10px;font-size:14px">Import Preview</div>
+          <div style="overflow-x:auto"><table class="admin-table"><thead><tr id="preview-head"></tr></thead><tbody id="preview-body"></tbody></table></div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn btn-primary" onclick="confirmImport()">✓ Import Data</button>
+            <button class="btn btn-outline" onclick="cancelImport()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div id="panel-history" class="admin-panel">
+        <div class="panel-title">History Log</div>
+        <div class="panel-desc">All metric and goal updates are logged here.</div>
+        <div style="overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)">
+          <table class="history-table"><thead><tr><th>Timestamp</th><th>Item</th><th>Old Value</th><th>New Value</th><th>Changed By</th><th>Source</th></tr></thead><tbody id="history-tbody"></tbody></table>
+        </div>
+      </div>
+      <div id="panel-users" class="admin-panel">
+        <div class="panel-title">User Management</div>
+        <div class="panel-desc">Manage team members and their roles. Only Owners can promote other users to Owner or grant Admin access.</div>
+        <div id="users-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /main-app -->
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- EDIT METRIC MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-title">Edit Metric</div>
+    <div class="modal-sub" id="modal-metric-name">—</div>
+
+    <!-- MEASURE TYPE SELECTOR -->
+    <div class="form-group">
+      <label class="form-label">Measure Type <span style="color:var(--richmond-red)">*</span></label>
+      <div class="measure-type-grid" id="measure-type-grid">
+        <div class="measure-type-card" data-type="binary" onclick="selectMeasureType('binary')">
+          <div class="mt-card-icon">✅</div>
+          <div class="mt-card-name">Binary</div>
+          <div class="mt-card-desc">Yes/No completions, milestones, approvals</div>
+        </div>
+        <div class="measure-type-card" data-type="directional" onclick="selectMeasureType('directional')">
+          <div class="mt-card-icon">📈</div>
+          <div class="mt-card-name">Directional Change</div>
+          <div class="mt-card-desc">Metrics that evolve over time with trend tracking</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BINARY FIELDS -->
+    <div id="mt-fields-binary" class="mt-fields" style="display:none">
+    </div>
+
+    <!-- TARGET VS ACTUAL FIELDS -->
+    <div id="mt-fields-target-actual" class="mt-fields" style="display:none">
+      <div class="form-group">
+        <label class="form-check"><input type="checkbox" id="modal-no-data-ta" onchange="toggleNoData('ta')"> No data available yet</label>
+      </div>
+      <div id="mt-ta-data-fields">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Current (Actual) Value</label><input type="text" class="form-control" id="modal-value" placeholder="e.g. 32"></div>
+          <div class="form-group"><label class="form-label">Baseline Value</label><input type="text" class="form-control" id="modal-baseline" placeholder="e.g. 0"></div>
+          <div class="form-group"><label class="form-label">Baseline Date</label><input type="date" class="form-control" id="modal-baseline-date-ta"></div>
+          <div class="form-group"><label class="form-label">Unit</label><input type="text" class="form-control" id="modal-unit" placeholder="e.g. contacts, $, %"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIRECTIONAL CHANGE FIELDS -->
+    <div id="mt-fields-directional" class="mt-fields" style="display:none">
+      <div class="form-group">
+        <label class="form-check"><input type="checkbox" id="modal-no-data-dir" onchange="toggleNoData('dir')"> No data available yet</label>
+      </div>
+      <div id="mt-dir-data-fields">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Baseline Value</label><input type="text" class="form-control" id="modal-dir-baseline" placeholder="Starting point"></div>
+          <div class="form-group"><label class="form-label">Baseline Date</label><input type="date" class="form-control" id="modal-baseline-date"></div>
+          <div class="form-group"><label class="form-label">Unit</label><input type="text" class="form-control" id="modal-unit-dir" placeholder="e.g. signups, %"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE FIELDS -->
+    <div id="mt-fields-stage" class="mt-fields" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Stages <span style="font-weight:300;color:var(--text-muted)">(define the pipeline steps, comma-separated)</span></label>
+        <input type="text" class="form-control" id="modal-stages" placeholder="e.g. Planning, In Progress, Under Review, Approved, Complete">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current Stage</label>
+        <select class="form-control" id="modal-current-stage"><option value="">— select after entering stages —</option></select>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:-10px;margin-bottom:16px">Type stages above then select which stage this metric is currently in.</p>
+    </div>
+
+    <!-- SHARED FIELDS — shown for all types -->
+    <div id="mt-shared-fields">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Due Date</label><input type="date" class="form-control" id="modal-target-date" placeholder="Next update date, quarterly update, etc."></div>
+        <div class="form-group"><label class="form-label">Start Date</label><input type="date" class="form-control" id="modal-start-date"></div>
+        <div class="form-group"><label class="form-label">Most Recent Value</label><input type="text" class="form-control" id="modal-recent-value" placeholder="e.g. 42, 78%, $1.2M"></div>
+        <div class="form-group"><label class="form-label">Most Recent Value Date</label><input type="date" class="form-control" id="modal-recent-value-date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Trend Direction</label>
+        <select class="form-control" id="modal-trend">
+          <option value="up">↑ Up (Good)</option>
+          <option value="up-bad">↑ Up (Bad)</option>
+          <option value="down">↓ Down (Decreasing)</option>
+          <option value="flat">→ Flat</option>
+          <option value="good-down">↓ Down (Good — target is reduction)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="modal-status">
+          <option value="not-started">Not Started</option>
+          <option value="on-track">On Track</option>
+          <option value="off-track">Off Track</option>
+          <option value="at-risk">At Risk</option>
+          <option value="achieved">Achieved</option>
+          <option value="not-achieved">Not Achieved</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-control" id="modal-description" rows="3" placeholder="What does this metric measure and why does it matter? Include any public facing notes or updates here."></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Departments Involved</label>
+        <div class="dept-multiselect" id="dept-multiselect">
+          <button type="button" class="dept-trigger" id="dept-trigger" onclick="toggleDeptDropdown(event)">
+            <span class="dept-trigger-text placeholder" id="dept-trigger-text">Select departments…</span>
+            <span class="dept-trigger-arrow">▼</span>
+          </button>
+          <div class="dept-dropdown" id="dept-dropdown">
+            <div class="dept-search-wrap">
+              <input type="text" class="dept-search" id="dept-search" placeholder="Search departments…" oninput="filterDeptOptions(this.value)" onclick="event.stopPropagation()">
+            </div>
+            <div id="dept-options-list"></div>
+          </div>
+        </div>
+        <div class="dept-selected-chips" id="dept-selected-chips"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">📎 Resources &amp; Reports</div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">Each resource appears as a button on the metric detail page.</p>
+        <div class="resource-list" id="modal-resource-list"></div>
+        <button class="btn btn-outline btn-sm" onclick="addResourceRow()" type="button">+ Add Resource</button>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">🤝 Community Partners</div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">Partners appear on the metric detail page. Add an optional link URL for each.</p>
+        <div class="partner-list" id="modal-partner-list"></div>
+        <button class="btn btn-outline btn-sm" onclick="addPartnerRow()" type="button">+ Add Partner</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMetric()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT GOAL MODAL -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-title">Edit Goal</div>
+    <div class="modal-sub" id="goal-modal-name">—</div>
+    <div class="form-group"><label class="form-label">Status</label>
+      <select class="form-control" id="goal-modal-status">
+        <option value="not-started">Not Started</option>
+        <option value="on-track">On Track</option>
+        <option value="off-track">Off Track</option>
+        <option value="at-risk">At Risk</option>
+        <option value="achieved">Achieved</option>
+        <option value="not-achieved">Not Achieved</option>
+        <option value="canceled">Canceled</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" id="goal-auto-progress" checked onchange="toggleGoalProgressInput()">
+        Auto-calculate progress % by averaging metric statuses
+      </label>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:6px;margin-left:23px">When checked, progress is the average of all associated metrics (on-track = 100%, in-progress = 50%, etc.).</p>
+    </div>
+    <div class="form-group" id="goal-manual-progress-wrap" style="display:none">
+      <label class="form-label">Manual Progress % <span style="font-weight:300;color:var(--text-muted)">(overrides auto)</span></label>
+      <input type="number" class="form-control" id="goal-manual-progress" min="0" max="100" placeholder="0–100">
+      <p style="font-size:12px;color:var(--text-muted);margin-top:6px">Use when you have weighted metrics or external analysis that gives a more accurate picture.</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" id="goal-modal-description" rows="3" placeholder="What does this goal aim to achieve? Include any public-facing notes or updates here."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Departments Involved</label>
+      <div class="dept-multiselect" id="goal-dept-multiselect">
+        <button type="button" class="dept-trigger" id="goal-dept-trigger" onclick="toggleGoalDeptDropdown(event)">
+          <span class="dept-trigger-text placeholder" id="goal-dept-trigger-text">Select departments…</span>
+          <span class="dept-trigger-arrow">▼</span>
+        </button>
+        <div class="dept-dropdown" id="goal-dept-dropdown">
+          <div class="dept-search-wrap">
+            <input type="text" class="dept-search" id="goal-dept-search" placeholder="Search departments…" oninput="filterGoalDeptOptions(this.value)" onclick="event.stopPropagation()">
+          </div>
+          <div id="goal-dept-options-list"></div>
+        </div>
+      </div>
+      <div class="dept-selected-chips" id="goal-dept-selected-chips"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">📎 Resources &amp; Reports</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">Each resource appears as a button on the goal detail page.</p>
+      <div class="resource-list" id="goal-modal-resource-list"></div>
+      <button class="btn btn-outline btn-sm" onclick="addGoalResourceRow()" type="button">+ Add Resource</button>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">🤝 Community Partners</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px">Partners appear on the goal detail page.</p>
+      <div class="partner-list" id="goal-modal-partner-list"></div>
+      <button class="btn btn-outline btn-sm" onclick="addGoalPartnerRow()" type="button">+ Add Partner</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('goal-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════
+const PILLARS=[
+  {id:'city-hall',num:'1',icon:'🏛',name:'A Thriving City Hall',short:'City Hall',desc:"Transform Richmond's local government into a model public-sector organization that stewards resources effectively, meets community needs, and builds trust with residents and partners."},
+  {id:'neighborhoods',num:'2',icon:'🏘',name:'Thriving Neighborhoods',short:'Neighborhoods',desc:'Meet the housing needs of a growing city, so that Richmonders across different income levels can access affordable housing in safe neighborhoods with strong public amenities.'},
+  {id:'families',num:'3',icon:'👨‍👩‍👧',name:'Thriving Families',short:'Families',desc:'Support the education, health, and development of children and families so that students graduate from Richmond Public Schools well-prepared for success.'},
+  {id:'economy',num:'4',icon:'📈',name:'A Thriving Economy',short:'Economy',desc:'Support small and minority-owned businesses and employers providing quality, living-wage job opportunities. Create pathways from poverty to wealth building.'},
+  {id:'communities',num:'5',icon:'🤝',name:'Thriving and Inclusive Communities',short:'Inclusive Communities',desc:"Protect everyone's rights — immigrants, LGBTQ+ residents, women — and work to redress long-standing racial inequities in health and well-being."},
+  {id:'environment',num:'6',icon:'🌿',name:'A Thriving and Sustainable Built Environment',short:'Built Environment',desc:'Support progress on RVAgreen 2050. Shift toward net zero emissions through improved transportation, stewardship of natural resources, and sustainability.'},
+  {id:'stories',num:'7',icon:'📖',name:'A City That Tells Its Stories',short:'Stories',desc:"Make Richmond a national model for telling the truth about its own history — including slavery, racism, and struggles for Black empowerment."}
+];
+
+const GT=(id,pillar,label,title)=>({id,pillar,label,title,status:'not-started',autoProgress:true,manualProgress:null,description:'',departments:'',resources:[],partners:[],lastUpdated:null});
+const GOALS_TEMPLATE=[
+  {id:'ch-a',pillar:'city-hall',label:'Goal A',title:'Do the basics better: Improve core operations of City government.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-b',pillar:'city-hall',label:'Goal B',title:'Lead well: Practice accountability and implement meaningful performance review.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-c',pillar:'city-hall',label:'Goal C',title:'Keep standards high: Promote continuous improvement and professional development.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-d',pillar:'city-hall',label:'Goal D',title:'Build pride: Champion a strong shared vision and mission.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-e',pillar:'city-hall',label:'Goal E',title:'Provide white glove service for all constituents.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-f',pillar:'city-hall',label:'Goal F',title:'Improve resident satisfaction and trust in City government.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'ch-g',pillar:'city-hall',label:'Goal G',title:'Steward public resources through strong financial management.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'nb-a',pillar:'neighborhoods',label:'Goal A',title:'Build more homes for more people.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'nb-b',pillar:'neighborhoods',label:'Goal B',title:'Develop a new model of affordable housing and strengthen housing stability.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'nb-c',pillar:'neighborhoods',label:'Goal C',title:'Connect neighborhoods across the city to high-quality amenities like parks, public pools, and libraries.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'nb-d',pillar:'neighborhoods',label:'Goal D',title:'Keep our neighborhoods safe and prepared.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-a',pillar:'families',label:'Goal A',title:'Support the academic success of Richmond Public Schools.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-b',pillar:'families',label:'Goal B',title:'Partner with Richmond Public Schools to build a strong future for every child.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-c',pillar:'families',label:'Goal C',title:'Send our children off to kindergarten ready to succeed.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-d',pillar:'families',label:'Goal D',title:'Connect school-age kids to high-quality activities beyond the classroom.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-e',pillar:'families',label:'Goal E',title:'Give every student an opportunity to thrive after their K-12 education.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'fam-f',pillar:'families',label:'Goal F',title:'Respond to the needs of children and families in crisis.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-b',pillar:'economy',label:'Goal B',title:'Grow Richmond’s economy.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-c',pillar:'economy',label:'Goal C',title:'Connect people to jobs.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-d',pillar:'economy',label:'Goal D',title:'Reduce poverty and build wealth.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-e',pillar:'economy',label:'Goal E',title:'Support Small, Minority-Owned, Women-Owned, and Social Enterprise businesses.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-f',pillar:'economy',label:'Goal F',title:'Build a vibrant downtown where people love to live, work, and play.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'eco-g',pillar:'economy',label:'Goal G',title:'Invest in the Southside.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'com-a',pillar:'communities',label:'Goal A',title:'Support Richmond’s immigrant communities.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'com-b',pillar:'communities',label:'Goal B',title:'Support Richmond’s LGBTQ+ communities.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'com-c',pillar:'communities',label:'Goal C',title:'Support reproductive freedom and maternal health.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'com-d',pillar:'communities',label:'Goal D',title:'Address racial inequities in health, wealth, and well-being.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'env-a',pillar:'environment',label:'Goal A',title:'Reduce carbon emissions, and work towards net zero emissions.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'env-b',pillar:'environment',label:'Goal B',title:'Advance the goals of RVAgreen 2050.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'env-c',pillar:'environment',label:'Goal C',title:'Partner with residents in our environmental justice work.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'env-d',pillar:'environment',label:'Goal D',title:'Build, maintain, and repair City infrastructure that will serve residents for generations to come.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'env-e',pillar:'environment',label:'Goal E',title:'Make it easier for residents to get around by walking, rolling, riding, or taking the bus.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'str-a',pillar:'stories',label:'Goal A',title:'Share Shockoe with the world as a place for reckoning and repair.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'str-b',pillar:'stories',label:'Goal B',title:'Champion our arts and culture communities in their efforts to tell Richmond’s stories.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'str-c',pillar:'stories',label:'Goal C',title:'Share and document Richmond’s rich cultural history.',status:'not-started',autoProgress:true,manualProgress:null},
+  {id:'str-d',pillar:'stories',label:'Goal D',title:'Help residents know how (and why) Richmond City government works for them.',status:'not-started',autoProgress:true,manualProgress:null}
+];
+
+
+const MK=(id,goalId,name,value,baseline,target,unit,trend,status,measureType='directional')=>({id,goalId,name,value,baseline,target,unit,trend,status,subStatus:'',measureType,notes:'',description:'',owner:'',departments:'',targetDate:'',resources:[],partners:[],lastUpdated:null,
+  // binary
+  achieved:false,
+  // directional
+  valueHistory:[],dirBaseline:baseline,dirTarget:target,unitDir:unit,noData:false,
+  // target-actual
+  noDataTA:false,
+  // stage
+  stages:'',currentStage:''
+});
+const METRICS_TEMPLATE=[
+  {id:'m001',goalId:'ch-a',name:'Decrease in employee vacany rate',measureType:'directional',value:'',baseline:'35',target:'',unit:'%',trend:'good-down',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'35',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'35',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m002',goalId:'ch-a',name:'Increase in contract compliance rate',measureType:'directional',value:'',baseline:'31',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'35',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'31',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m003',goalId:'ch-a',name:'Increase in procurement policy compliance rate',measureType:'directional',value:'',baseline:'44',target:'',unit:'%',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'62',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'44',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m004',goalId:'ch-a',name:'Increase in timely payment of bills to vendors',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m005',goalId:'ch-a',name:'Increase in % of IT systems that are current generation',measureType:'directional',value:'',baseline:'31',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'39',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'31',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m006',goalId:'ch-b',name:'Increase in % of supervisors who receive supervisory training during their first 90 days in the job',measureType:'directional',value:'',baseline:'64',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'79',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'64',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m007',goalId:'ch-b',name:'Increase in % of continuing supervisors who receive annual supervisory training',measureType:'directional',value:'',baseline:'58',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'68',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'58',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m008',goalId:'ch-b',name:'Increase in % of employees receiving constructive annual performance reviews',measureType:'directional',value:'',baseline:'40',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'55',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'40',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m009',goalId:'ch-b',name:'Decrease in employee annual turnover rate',measureType:'directional',value:'',baseline:'47',target:'',unit:'%',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'47',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'47',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m010',goalId:'ch-c',name:'Increase in # of agencies fully accredited by a national professional organization',measureType:'directional',value:'',baseline:'440',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'488',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'440',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m011',goalId:'ch-c',name:'Increase in % of audit findings addressed within a year',measureType:'directional',value:'',baseline:'35',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'49',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'35',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m012',goalId:'ch-c',name:'Increase in proactive communication with residents and businesses',measureType:'directional',value:'',baseline:'2005668',target:'',unit:'trips',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'2205999',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'2005668',dirTarget:'',unitDir:'trips',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m013',goalId:'ch-c',name:'Increase in improvements to outdated processes',measureType:'directional',value:'',baseline:'43',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'57',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'43',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m014',goalId:'ch-c',name:'Increase in responsible use of artificial intelligence (AI) tools and digital transformation processes',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m015',goalId:'ch-d',name:'Completion of a finalized Mission, Vision, and Values Statement',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m016',goalId:'ch-d',name:'Completion and annual update of Mayoral Action Plan, Key Performance Indicator dashboard, and all-agency strategic plan',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m017',goalId:'ch-d',name:'Increase in City work aligned with the Mission, Vision, and Pillars',measureType:'directional',value:'',baseline:'52',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'55',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'52',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m018',goalId:'ch-e',name:'Complete standard operating procedures and service level agreements for all RVA 311 request types',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m019',goalId:'ch-e',name:'Increase in % of employees trained in customer response',measureType:'directional',value:'',baseline:'35',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'46',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'35',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m020',goalId:'ch-e',name:'Increase in accuracy of tax and utility bills',measureType:'directional',value:'',baseline:'54',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'69',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'54',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m021',goalId:'ch-e',name:'Decrease in average time for processing and reviewing development permit applications',measureType:'directional',value:'',baseline:'51',target:'',unit:'days',trend:'good-down',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'37',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'51',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m022',goalId:'ch-e',name:'Decrease in average time for issuing business licenses',measureType:'directional',value:'',baseline:'19',target:'',unit:'days',trend:'good-down',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'3',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'19',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m023',goalId:'ch-e',name:'Decrease in average time for resolving tax bill discrepancies',measureType:'directional',value:'',baseline:'29',target:'',unit:'days',trend:'good-down',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'18',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'29',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m024',goalId:'ch-f',name:'Increase in 311, RVA Pay, and other service users who report finding systems easy to use',measureType:'directional',value:'',baseline:'62',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'67',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'62',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m025',goalId:'ch-f',name:'Increase in residents who report feeling their local government is responsive to problems and taking steps to address needs',measureType:'directional',value:'',baseline:'47',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'53',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'47',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m026',goalId:'ch-g',name:'Maintain compliance with established financial policies and the City’s bond rating designation',measureType:'directional',value:'',baseline:'55',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'70',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'55',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m027',goalId:'ch-g',name:'Completion of on-time required annual financial reporting',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m028',goalId:'ch-g',name:'Increase in collection rates for real estate taxes',measureType:'directional',value:'',baseline:'53',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'66',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'53',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m029',goalId:'ch-g',name:'Increase in collection rates for delinquent taxes',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m030',goalId:'ch-g',name:'Increase in collection rates for personal property taxes',measureType:'directional',value:'',baseline:'47',target:'',unit:'%',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'51',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'47',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m031',goalId:'ch-g',name:'Increase in collection rates for meals taxes',measureType:'directional',value:'',baseline:'40',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'49',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'40',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m032',goalId:'ch-g',name:'Decrease in average # of days to resolve tax disputes or discrepancies',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m033',goalId:'nb-a',name:'Increase in # of new housing units each year',measureType:'directional',value:'',baseline:'286',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'339',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'286',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m034',goalId:'nb-a',name:'Increase in # of middle-income and affordable housing units supported by the City each year',measureType:'directional',value:'',baseline:'377',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'453',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'377',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m035',goalId:'nb-b',name:'Decrease in % of residents who are “costburdened,” which means more than 30% of their income is spent on housing',measureType:'directional',value:'',baseline:'50',target:'',unit:'%',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'50',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'50',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m036',goalId:'nb-b',name:'Decrease in # of residents who are identified as unhoused',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m037',goalId:'nb-b',name:'Increase in % of residents able to use eviction-related services when they experience or are at risk of an eviction',measureType:'directional',value:'',baseline:'32',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'44',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'32',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m038',goalId:'nb-b',name:'Progress toward redevelopment of large public housing communities that commits to 1:1 replacement of our region’s subsidized housing units',measureType:'directional',value:'',baseline:'43',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'46',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'43',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m039',goalId:'nb-c',name:'Complete an annual update on Richmond 300',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'achieved',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m040',goalId:'nb-c',name:'Increase in annual visits to Parks and Rec facilities overall and by race, ethnicity, and council district',measureType:'directional',value:'',baseline:'65738',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'87715',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'65738',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m041',goalId:'nb-c',name:'Increase in annual visits to Richmond Public Library branches',measureType:'directional',value:'',baseline:'113712',target:'',unit:'#',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'143201',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'113712',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m042',goalId:'nb-c',name:'Increase in annual visits to Human Services community-based locations, like Social Services or the Office of Community Wealth Building',measureType:'directional',value:'',baseline:'130285',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'135466',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'130285',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m043',goalId:'nb-c',name:'Increase in live release rate for animals entering Richmond Animal Care and Control',measureType:'directional',value:'',baseline:'38',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'47',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'38',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m044',goalId:'nb-d',name:'Decrease in annual # of homicides',measureType:'directional',value:'',baseline:'337',target:'',unit:'#',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'337',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'337',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m045',goalId:'nb-d',name:'Decrease in annual # of gun violence victims',measureType:'directional',value:'',baseline:'432',target:'',unit:'#',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'432',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'432',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m046',goalId:'nb-d',name:'Decrease in annual #of violent crimes',measureType:'directional',value:'',baseline:'348',target:'',unit:'#',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'348',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'348',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m047',goalId:'nb-d',name:'Decrease in annual # of property crimes',measureType:'directional',value:'',baseline:'162',target:'',unit:'#',trend:'good-down',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'162',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'162',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m048',goalId:'nb-d',name:'Decrease in annual # of fire-related deaths',measureType:'directional',value:'',baseline:'302',target:'',unit:'#',trend:'good-down',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'302',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'302',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m049',goalId:'nb-d',name:'Decrease in annual # of traffic-related deaths',measureType:'directional',value:'',baseline:'490',target:'',unit:'#',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'490',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'490',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m050',goalId:'nb-d',name:'Decrease in response times to 911 calls',measureType:'directional',value:'',baseline:'55',target:'',unit:'days',trend:'good-down',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'40',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'55',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m051',goalId:'nb-d',name:'Maintain and improve positive interactions between public safety agencies and community members',measureType:'directional',value:'',baseline:'48',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'59',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'48',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m052',goalId:'fam-a',name:'Increase in # of schools designated as “on track” or “distinguished.”',measureType:'directional',value:'',baseline:'247',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'300',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'247',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m053',goalId:'fam-a',name:'Increase in annual graduation rate',measureType:'directional',value:'',baseline:'59',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'77',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'59',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m054',goalId:'fam-a',name:'Increase in student performance on SOLs',measureType:'directional',value:'',baseline:'52',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'67',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'52',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m055',goalId:'fam-b',name:'Create formula for City funding for Richmond Public Schools',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m056',goalId:'fam-b',name:'Create shared legislative advocacy plan for greater state funding for RPS',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'achieved',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m057',goalId:'fam-b',name:'Create shared road map for supporting RPS kids and families during and outside the school day',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'achieved',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m058',goalId:'fam-b',name:'Create shared plan to address long-term RPS facilities needs',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m059',goalId:'fam-c',name:'Increase in # of City annual home visits to low-income parents',measureType:'directional',value:'',baseline:'200',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'260',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'200',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m060',goalId:'fam-c',name:'Increase in annual enrollment in RPS and partner pre-K programs',measureType:'directional',value:'',baseline:'128940',target:'',unit:'#',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'129546',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'128940',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m061',goalId:'fam-d',name:'Increase in # of RPS pre-K centers and elementary schools with onsite after-care',measureType:'directional',value:'',baseline:'498',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'536',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'498',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m062',goalId:'fam-d',name:'Increase in # of middle schoolers and high schoolers participating in high-quality out-of-school time programs and/or school athletics',measureType:'directional',value:'',baseline:'440',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'467',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'440',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m063',goalId:'fam-d',name:'Increase in # of youth participating in violence prevention activities',measureType:'directional',value:'',baseline:'104',target:'',unit:'#',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'147',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'104',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m064',goalId:'fam-e',name:'Increase in % of high school graduates entering higher education, national service, or the workforce with a living-wage job',measureType:'directional',value:'',baseline:'62',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'70',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'62',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m065',goalId:'fam-e',name:'Decrease in # of adults aged 16-19 not enrolled in school and not employed',measureType:'directional',value:'',baseline:'241',target:'',unit:'#',trend:'good-down',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'241',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'241',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m066',goalId:'fam-f',name:'Increase in timely processing for TANF applications',measureType:'directional',value:'',baseline:'48',target:'',unit:'days',trend:'good-down',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'28',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'48',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m067',goalId:'fam-f',name:'Increase in timely processing for Refugee Assistance applications',measureType:'directional',value:'',baseline:'35',target:'',unit:'days',trend:'good-down',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'30',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'35',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m068',goalId:'fam-f',name:'Increase in timely processing for new clients in Homeless Services',measureType:'directional',value:'',baseline:'22',target:'',unit:'days',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'14',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'22',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m069',goalId:'fam-f',name:'Increase in timely processing for new clients in the Office of Aging and Disabilities',measureType:'directional',value:'',baseline:'30',target:'',unit:'days',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'11',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'30',dirTarget:'',unitDir:'days',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m070',goalId:'fam-f',name:'Increase in satisfaction with service delivery for Human Services clients and program participants',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m077',goalId:'eco-b',name:'Increase in # of jobs added or retained with support from Richmond’s Department of Economic Development',measureType:'directional',value:'',baseline:'499',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'576',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'499',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m078',goalId:'eco-b',name:'Increase in tax revenue coming from businesses and business activity',measureType:'directional',value:'',baseline:'16.0',target:'',unit:'$M',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'22.9',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'16.0',dirTarget:'',unitDir:'$M',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m079',goalId:'eco-b',name:'Increase in capital investments connected to economic development projects',measureType:'directional',value:'',baseline:'78.5',target:'',unit:'$M',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'85.8',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'78.5',dirTarget:'',unitDir:'$M',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m080',goalId:'eco-c',name:'Increase in # of jobs in our area residents can reach by public transit',measureType:'directional',value:'',baseline:'115',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'180',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'115',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m081',goalId:'eco-c',name:'Increase in # of residents finding work or progressing in their careers through City initiatives',measureType:'directional',value:'',baseline:'134',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'172',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'134',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m082',goalId:'eco-d',name:'Decrease in poverty level, both overall and by race and ethnicity',measureType:'directional',value:'',baseline:'45',target:'',unit:'%',trend:'good-down',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'42',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'45',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m083',goalId:'eco-d',name:'Decrease in # of households living below the Asset-Limited, Income-Constrained Employed (ALICE) Threshold',measureType:'directional',value:'',baseline:'436',target:'',unit:'#',trend:'good-down',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'436',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'436',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m084',goalId:'eco-d',name:'Increase in resident educational level by race and ethnicity',measureType:'directional',value:'',baseline:'44',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'52',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'44',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m085',goalId:'eco-d',name:'Increase in homeownership by race and ethnicity',measureType:'directional',value:'',baseline:'45',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'51',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'45',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m086',goalId:'eco-e',name:'Increase in # of small, minority-owned, worker-owned, and social enterprise businesses provided technical and financial support by City of Richmond',measureType:'directional',value:'',baseline:'314',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'376',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'314',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m087',goalId:'eco-e',name:'Increase in % of City of Richmond procurement spending with minority-owned businesses',measureType:'directional',value:'',baseline:'45',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'54',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'45',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m088',goalId:'eco-f',name:'Increase in # of new, preserved, or rehabilitated housing units in the City Center, especially those supported by the City',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m089',goalId:'eco-f',name:'Completion of and annual update of redevelopment and revitalization efforts',measureType:'binary',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'achieved',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m090',goalId:'eco-g',name:'Increase in # of new, preserved, or rehabilitated housing units in Southside, especially those with support from the City',measureType:'directional',value:'',baseline:'60',target:'',unit:'#',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'140',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'60',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m091',goalId:'eco-g',name:'Increase in per capita public investment in Southside neighborhood amenities',measureType:'directional',value:'',baseline:'26.1',target:'',unit:'$M',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'30.3',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'26.1',dirTarget:'',unitDir:'$M',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m092',goalId:'com-a',name:'Increase in participation of non-English speaking households in Human Services programming and support',measureType:'directional',value:'',baseline:'57',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'69',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'57',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m093',goalId:'com-a',name:'Increase in # of City employees who have completed Language Access Plan training',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m094',goalId:'com-b',name:'Maintaining of a perfect score on the Municipal Equality Index for LGBTQ+ inclusion',measureType:'directional',value:'',baseline:'52',target:'',unit:'/100',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'55',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'52',dirTarget:'',unitDir:'/100',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m095',goalId:'com-b',name:'Increase in # of LGBTQ+ residents who say they feel safe and supported in Richmond',measureType:'directional',value:'',baseline:'490',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'537',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'490',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m096',goalId:'com-c',name:'Maintaining of ongoing public access to clinics that provide reproductive care services, including abortion',measureType:'directional',value:'',baseline:'51',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'56',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'51',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m097',goalId:'com-c',name:'Increase in City resources supporting maternal health and that address racial inequities in maternal health outcomes',measureType:'directional',value:'',baseline:'56',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'65',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'56',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m098',goalId:'com-d',name:'Increase in life expectancy for African American and Latino residents',measureType:'directional',value:'',baseline:'6.2',target:'',unit:'yrs',trend:'good-down',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'5.2',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'6.2',dirTarget:'',unitDir:'yrs',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m099',goalId:'com-d',name:'Increase in Richmond’s Virginia County Health Rankings',measureType:'directional',value:'',baseline:'63',target:'',unit:'/100',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'72',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'63',dirTarget:'',unitDir:'/100',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m100',goalId:'com-d',name:'Increase in economic security for African American and Latino residents',measureType:'directional',value:'',baseline:'60',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'69',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'60',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m101',goalId:'env-a',name:'Decrease in City’s estimated annual carbon emissions',measureType:'directional',value:'',baseline:'',target:'',unit:'',trend:'flat',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'',recentValueDate:'',baselineDate:'',owner:'',description:'This metric is updated every four years with a two year delay.  The next update will reflect 2026 green house gas emissions and will be released in 2028.',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'',dirTarget:'',unitDir:'',noData:true,noDataTA:false,stages:'',currentStage:''},
+  {id:'m102',goalId:'env-b',name:'Increase in % of city building energy consumption that uses renewable resources',measureType:'directional',value:'',baseline:'42',target:'',unit:'%',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'47',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'42',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m103',goalId:'env-b',name:'Increase in % of residents living within a ten-minute walk of quality green space',measureType:'directional',value:'',baseline:'57',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'70',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'57',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m104',goalId:'env-b',name:'Increase in % of city departments with sustainability goals and actions built into their workplans and performance measures',measureType:'directional',value:'',baseline:'56',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'72',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'56',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m105',goalId:'env-b',name:'Decrease in reported incidents of standing water, flooding, and flooding-related emergency service',measureType:'directional',value:'',baseline:'36',target:'',unit:'%',trend:'good-down',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'36',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'36',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m106',goalId:'env-b',name:'Decrease in total waste from single-family residences going to landfills',measureType:'directional',value:'',baseline:'24',target:'',unit:'%',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'22',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'24',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m107',goalId:'env-c',name:'Increase in # of residents completing training, education, and apprenticeship programs related to climate action and resilience',measureType:'directional',value:'',baseline:'422',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'470',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'422',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m108',goalId:'env-c',name:'Increase in # of residents receiving information on climate change impacts through City communications channels',measureType:'directional',value:'',baseline:'177',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'206',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'177',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m109',goalId:'env-d',name:'Decrease in unplanned utility service interruptions',measureType:'directional',value:'',baseline:'52',target:'',unit:'%',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'47',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'52',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m110',goalId:'env-d',name:'Decrease in open requests for sidewalk maintenance',measureType:'directional',value:'',baseline:'45',target:'',unit:'%',trend:'good-down',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'42',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'45',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m111',goalId:'env-d',name:'Improvements in citywide Facility Condition Index',measureType:'directional',value:'',baseline:'59',target:'',unit:'/100',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'64',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'59',dirTarget:'',unitDir:'/100',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m112',goalId:'env-d',name:'Improvements in Pavement Condition Index',measureType:'directional',value:'',baseline:'59',target:'',unit:'/100',trend:'up',status:'off-track',subStatus:'',targetDate:'',startDate:'',recentValue:'73',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'59',dirTarget:'',unitDir:'/100',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m113',goalId:'env-d',name:'Improvements in completion rate for grounds facilities maintenance',measureType:'directional',value:'',baseline:'36',target:'',unit:'%',trend:'up',status:'at-risk',subStatus:'',targetDate:'',startDate:'',recentValue:'39',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'36',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m114',goalId:'env-e',name:'Increase in total usage of the GRTC transit system and miles of bike lanes',measureType:'directional',value:'',baseline:'151711',target:'',unit:'#',trend:'up',status:'not-started',subStatus:'',targetDate:'',startDate:'',recentValue:'179605',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'151711',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m115',goalId:'env-e',name:'Maintaining of fare-free ridership for GRTC transportation',measureType:'directional',value:'',baseline:'34448',target:'',unit:'#',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'59640',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'34448',dirTarget:'',unitDir:'#',noData:false,noDataTA:false,stages:'',currentStage:''},
+  {id:'m116',goalId:'env-e',name:'Expansion of regional BRT system to include a North-South line',measureType:'directional',value:'',baseline:'40',target:'',unit:'%',trend:'up',status:'on-track',subStatus:'',targetDate:'',startDate:'',recentValue:'48',recentValueDate:'2024',baselineDate:'2023',owner:'',description:'',departments:'',resources:[],partners:[],lastUpdated:null,achieved:false,valueHistory:[],dirBaseline:'40',dirTarget:'',unitDir:'%',noData:false,noDataTA:false,stages:'',currentStage:''}
+];
+
+const DATA_VERSION='2026-03-28-v9';
+
+
+let state={metrics:[],goals:[],history:[],lastUpdated:null,csvPreviewData:null};
+let currentUser=null;
+let editingMetricId=null;
+let editingGoalId=null;
+let overviewChart=null;
+let lastActivePillar=null;
+
+function loadUsers(){try{return JSON.parse(localStorage.getItem('rva-users')||'[]');}catch(e){return[];}}
+function saveUsers(u){localStorage.setItem('rva-users',JSON.stringify(u));}
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('richmond-map-state');
+    if(s){
+      const parsed=JSON.parse(s);
+      // Force reset if data version changed (new goals/metrics loaded)
+      if(parsed.dataVersion!==DATA_VERSION){
+        initSampleData();
+        return;
+      }
+      state=parsed;
+      state.metrics.forEach(m=>{
+        if(!m.resources)m.resources=[];if(!m.partners)m.partners=[];
+        if(m.baseline===undefined)m.baseline='';if(!m.targetDate)m.targetDate='';if(!m.startDate)m.startDate='';if(!m.recentValue)m.recentValue='';if(!m.recentValueDate)m.recentValueDate='';if(!m.baselineDate)m.baselineDate='';
+        if(!m.owner)m.owner='';if(!m.departments)m.departments='';if(!m.description)m.description='';
+        m.partners=m.partners.map(p=>typeof p==='string'?{name:p,url:''}:p);
+        // backfill measure type fields
+        if(!m.measureType)m.measureType='directional';
+        if(m.subStatus===undefined)m.subStatus='';
+        // migrate old status values
+        const statusMigrate={'on-track':'on-track','needs-attention':'at-risk','pending':'not-started','in-progress':'not-started','paused':'canceled'};
+        if(statusMigrate[m.status])m.status=statusMigrate[m.status];
+        if(m.achieved===undefined)m.achieved=false;
+        if(!m.valueHistory)m.valueHistory=[];
+        if(!m.dirBaseline)m.dirBaseline=m.baseline||'';
+        if(!m.dirTarget)m.dirTarget=m.target||'';
+        if(!m.unitDir)m.unitDir=m.unit||'';
+        if(m.noData===undefined)m.noData=false;
+        if(m.noDataTA===undefined)m.noDataTA=false;
+        if(!m.stages)m.stages='';
+        if(!m.currentStage)m.currentStage='';
+      });
+      state.goals.forEach(g=>{
+        if(g.autoProgress===undefined)g.autoProgress=true;if(g.manualProgress===undefined)g.manualProgress=null;
+        const gMigrate={'on-track':'on-track','needs-attention':'at-risk','pending':'not-started','in-progress':'not-started','paused':'canceled'};
+        if(gMigrate[g.status])g.status=gMigrate[g.status];
+        if(!g.description)g.description='';if(!g.departments)g.departments='';
+        if(!g.resources)g.resources=[];if(!g.partners)g.partners=[];if(!g.lastUpdated)g.lastUpdated=null;
+      });
+    }else{initSampleData();}
+  }catch(e){initSampleData();}
+}
+function saveState(){state.dataVersion=DATA_VERSION;state.lastUpdated=new Date().toISOString();localStorage.setItem('richmond-map-state',JSON.stringify(state));}
+function initSampleData(){state.metrics=JSON.parse(JSON.stringify(METRICS_TEMPLATE));state.goals=JSON.parse(JSON.stringify(GOALS_TEMPLATE));state.history=[];state.dataVersion=DATA_VERSION;state.lastUpdated=new Date().toISOString();saveState();}
+
+// ════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════
+function bootApp(){
+  loadState();
+  const sess=sessionStorage.getItem('rva-session');
+  if(sess){const u=loadUsers().find(x=>x.email===sess);if(u){currentUser=u;launchApp();return;}}
+  showAuth();
+}
+function showAuth(){document.getElementById('auth-screen').style.display='flex';document.getElementById('main-app').style.display='none';}
+function launchApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('main-app').style.display='flex';
+  document.getElementById('main-app').style.flexDirection='column';
+  applyUserUI();renderAll();
+}
+function enterPublicMode(){currentUser=null;sessionStorage.removeItem('rva-session');launchApp();}
+function applyUserUI(){
+  const isAdmin=currentUser&&(currentUser.role==='admin'||currentUser.role==='owner');
+  const isOwner=currentUser&&currentUser.role==='owner';
+  document.getElementById('nav-admin').style.display=isAdmin?'':'none';
+  document.getElementById('reset-data-btn').style.display=isOwner?'':'none';
+  const ua=document.getElementById('topbar-user-area');
+  if(currentUser){
+    ua.innerHTML=`<div class="user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+      <span style="font-size:13px;color:rgba(255,255,255,.85)">${escHtml(currentUser.name)}</span>
+      <span class="user-role-badge">${currentUser.role}</span>
+      <button class="nav-btn" onclick="doLogout()" style="font-size:12px;padding:5px 12px">Sign out</button>`;
+  }else{
+    ua.innerHTML=`<button class="nav-btn" onclick="showAuth()">Sign in</button>`;
+  }
+}
+function switchAuthTab(tab){
+  document.getElementById('auth-login').style.display=tab==='login'?'':'none';
+  document.getElementById('auth-register').style.display=tab==='register'?'':'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('auth-error').style.display='none';document.getElementById('auth-info').style.display='none';
+}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-password').value;
+  const u=loadUsers().find(x=>x.email===email&&x.password===pw);
+  if(!u){showAuthMsg('error','Invalid email or password.');return;}
+  currentUser=u;sessionStorage.setItem('rva-session',u.email);launchApp();
+}
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pw=document.getElementById('reg-password').value;
+  if(!name||!email||!pw){showAuthMsg('error','All fields are required.');return;}
+  if(pw.length<6){showAuthMsg('error','Password must be at least 6 characters.');return;}
+  const users=loadUsers();
+  if(users.find(x=>x.email===email)){showAuthMsg('error','An account with this email already exists.');return;}
+  const newUser={id:'u'+Date.now(),name,email,password:pw,role:users.length===0?'owner':'viewer',createdAt:new Date().toISOString()};
+  users.push(newUser);saveUsers(users);
+  currentUser=newUser;sessionStorage.setItem('rva-session',email);
+  if(newUser.role==='owner')showAuthMsg('info','You have been assigned the Owner role as the first user.');
+  launchApp();
+}
+function doLogout(){currentUser=null;sessionStorage.removeItem('rva-session');showAuth();}
+function showAuthMsg(type,msg){
+  const err=document.getElementById('auth-error');const inf=document.getElementById('auth-info');
+  err.style.display='none';inf.style.display='none';
+  if(type==='error'){err.textContent=msg;err.style.display='block';}
+  else{inf.textContent=msg;inf.style.display='block';}
+}
+
+// ════════════════════════════════════════════════════
+// RENDER DASHBOARD
+// ════════════════════════════════════════════════════
+function renderAll(){
+  document.getElementById('stat-goals').textContent=state.goals.length;
+  document.getElementById('stat-metrics').textContent=state.metrics.length;
+  document.getElementById('stat-ontrack').textContent=state.goals.filter(g=>['achieved','not-achieved','canceled'].includes(g.status)).length;
+  if(state.lastUpdated){
+    const d=new Date(state.lastUpdated);
+    document.getElementById('last-update-text').textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  }
+  renderPillarTabs();renderPillarContents();renderOverviewChart();
+}
+
+function renderPillarTabs(){
+  document.getElementById('pillar-tabs-container').innerHTML=PILLARS.map((p,i)=>
+    `<button class="pillar-tab${i===0?' active':''}" onclick="switchPillar('${p.id}',this)"><span class="pillar-icon">${p.icon}</span>${p.short}</button>`
+  ).join('');
+}
+
+function switchPillar(id,btn){
+  document.querySelectorAll('.pillar-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pillar-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('pc-'+id).classList.add('active');
+  lastActivePillar=id;
+}
+
+function calcGoalProgress(goal){
+  if(!goal.autoProgress&&goal.manualProgress!==null&&goal.manualProgress!==undefined)return Math.round(goal.manualProgress);
+  const ms=state.metrics.filter(m=>m.goalId===goal.id);
+  if(!ms.length)return 0;
+  return Math.round((ms.filter(m=>m.status==='achieved').length*1+ms.filter(m=>m.status==='not-achieved').length*1+ms.filter(m=>m.status==='canceled').length*1+ms.filter(m=>m.status==='on-track').length*1+ms.filter(m=>m.status==='off-track').length*.5+ms.filter(m=>m.status==='at-risk').length*.25)/ms.length*100);
+}
+
+function renderPillarContents(){
+  document.getElementById('pillar-contents').innerHTML=PILLARS.map((p,i)=>{
+    const goals=state.goals.filter(g=>g.pillar===p.id);
+    return `<div id="pc-${p.id}" class="pillar-content${i===0?' active':''}">
+      <div class="pillar-header">
+        <div class="pillar-number">${p.num}</div>
+        <div class="pillar-header-text"><h2>${p.icon} ${p.name}</h2><p>${p.desc}</p></div>
+      </div>
+      <div class="goals-grid">${goals.map(g=>renderGoalCard(g)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// Status distribution bar for goals
+const STATUS_DIST_CONFIG=[
+  {key:'not-started',  label:'Not Started', color:'#D1D5DB'},
+  {key:'on-track',     label:'On Track',    color:'#166534', bg:'#DCFCE7'},
+  {key:'off-track',    label:'Off Track',   color:'#854D0E', bg:'#FEF9C3'},
+  {key:'at-risk',      label:'At Risk',     color:'#991B1B', bg:'#FEE2E2'},
+  {key:'achieved',     label:'Achieved',    color:'#14532D', bg:'#BBF7D0'},
+  {key:'not-achieved', label:'Not Achieved',color:'#6B21A8', bg:'#F3E8FF'},
+  {key:'canceled',     label:'Canceled',    color:'#374151', bg:'#E5E7EB'},
+];
+
+function renderGoalStatusBar(goal, compact=false){
+  const metrics=state.metrics.filter(m=>m.goalId===goal.id);
+  if(!metrics.length) return '<div style="font-size:11px;color:var(--text-muted);padding:4px 0">No metrics tracked yet</div>';
+  const total=metrics.length;
+  const counts={};
+  metrics.forEach(m=>{ counts[m.status]=(counts[m.status]||0)+1; });
+  const segments=STATUS_DIST_CONFIG
+    .filter(s=>counts[s.key])
+    .map(s=>`<div class="status-dist-segment" style="width:${(counts[s.key]/total*100).toFixed(1)}%;background:${s.color}" title="${s.label}: ${counts[s.key]}"></div>`)
+    .join('');
+  const legend=STATUS_DIST_CONFIG
+    .filter(s=>counts[s.key])
+    .map(s=>`<span class="status-dist-legend-item"><span class="status-dist-dot" style="background:${s.color}"></span>${counts[s.key]} ${s.label}</span>`)
+    .join('');
+  return `<div class="status-dist-bar">${segments}</div>${compact?'':'<div class="status-dist-legend">'+legend+'</div>'}`;
+}
+
+function renderGoalCard(goal){
+  const metrics=state.metrics.filter(m=>m.goalId===goal.id);
+  const statusLabel={'not-started':'Not Started','on-track':'On Track','off-track':'Off Track','at-risk':'At Risk','achieved':'Achieved','not-achieved':'Not Achieved','canceled':'Canceled'}[goal.status]||goal.status;
+  const rows=metrics.map(m=>{
+    const trendClass={'up':'trend-up','up-bad':'trend-up-bad','down':'trend-down','flat':'trend-flat','good-down':'trend-good-down'}[m.trend]||'trend-flat';
+    const trendLabel={'up':'▲','up-bad':'▲','down':'▼','flat':'→','good-down':'▼'}[m.trend]||'→';
+    const rc=(m.resources||[]).length;const pc=(m.partners||[]).length;
+    const icons=(rc||pc)?`<div class="metric-icons">${rc?`<span class="metric-icon-badge">📎${rc}</span>`:''}${pc?`<span class="metric-icon-badge">🤝${pc}</span>`:''}</div>`:'';
+    const type=m.measureType||'target-actual';
+    // display value depends on type
+    let displayVal='';
+    if(m.status==='achieved'){displayVal='✅ Achieved';}
+    else if(type==='binary'){displayVal='';}
+    else if(type==='stage'){displayVal=m.currentStage||'';}
+    else if(type==='directional'){const h=m.valueHistory||[];const rv=m.recentValue||'';displayVal=rv?(rv+(m.unitDir&&m.unitDir!=='#'?' '+m.unitDir:'')):h.length?(h[h.length-1].value+(m.unitDir!=='#'?(' '+m.unitDir)||'':'')):'';}
+    else{const u=m.unit!=='#'&&!m.unit?.includes('M')&&!m.unit?.includes('K')?' '+m.unit:'';displayVal=m.recentValue?(m.recentValue+u):(m.value?m.value+u:'');}
+    const targetDisp='';
+    return `<a class="metric-row" href="#" onclick="event.preventDefault();openMetricDetail('${m.id}')">
+      <div class="metric-name">${m.name}</div>
+      <div class="metric-value-wrap"><div class="metric-value">${displayVal}</div>${targetDisp?`<div class="metric-target">${targetDisp}</div>`:''}</div>
+      <span class="metric-trend ${trendClass}">${trendLabel}</span>${icons}</a>`;
+  }).join('');
+  const hasContent=(goal.description||goal.departments||(goal.resources&&goal.resources.length)||(goal.partners&&goal.partners.length));
+  return `<div class="goal-card${hasContent?' goal-card-clickable':''}" ${hasContent?`onclick="openGoalDetail('${goal.id}')" style="cursor:pointer"`:''}>
+    <div class="goal-card-header">
+      <div><div class="goal-label">${goal.label}</div><div class="goal-title">${goal.title}</div></div>
+      <span class="status-badge status-${goal.status}">${statusLabel}</span>
+    </div>
+    <div class="goal-card-body">
+      ${metrics.length?`<div class="progress-wrap">
+        <div class="progress-label"><span>Metric Status Distribution</span><span style="font-size:10.5px">${metrics.length} metric${metrics.length!==1?'s':''}</span></div>
+        ${renderGoalStatusBar(goal)}
+      </div>`:''}
+      <div style="margin-top:${metrics.length?'10':'0'}px">${rows||'<div style="color:var(--text-muted);font-size:12px;text-align:center;padding:12px 0">No metrics tracked yet</div>'}</div>
+    </div>
+  </div>`;
+}
+
+function renderOverviewChart(){
+  const ctx=document.getElementById('overviewChart');if(!ctx)return;
+  const data=PILLARS.map(p=>{
+    const gs=state.goals.filter(g=>g.pillar===p.id);
+    return gs.length?Math.round(gs.reduce((s,g)=>s+calcGoalProgress(g),0)/gs.length):0;
+  });
+  if(overviewChart)overviewChart.destroy();
+  overviewChart=new Chart(ctx,{type:'bar',
+    data:{labels:PILLARS.map(p=>p.short),datasets:[{label:'Progress %',data,backgroundColor:data.map(()=>'#C8943A'),borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'%'}}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',color:'#5A6478',font:{size:11}},grid:{color:'rgba(27,42,74,.07)'},border:{color:'rgba(27,42,74,.1)'}},
+              x:{ticks:{color:'#5A6478',font:{size:11},maxRotation:30},grid:{display:false},border:{color:'rgba(27,42,74,.1)'}}}}
+  });
+}
+
+// ════════════════════════════════════════════════════
+// METRIC DETAIL PAGE — measure-type-aware
+// ════════════════════════════════════════════════════
+const MT_LABELS={'binary':'Binary','directional':'Directional Change'};
+const MT_ICONS={'binary':'✅','directional':'📈'};
+
+function openMetricDetail(metricId){
+  const m=state.metrics.find(x=>x.id===metricId);if(!m)return;
+  const goal=state.goals.find(g=>g.id===m.goalId);
+  const pillar=goal?PILLARS.find(p=>p.id===goal.pillar):null;
+  const show=v=>v&&String(v).trim()!=='';
+  const statusLabels={'not-started':'Not Started','on-track':'On Track','off-track':'Off Track','at-risk':'At Risk','achieved':'Achieved','not-achieved':'Not Achieved','canceled':'Canceled'};
+  const lastUpd=m.lastUpdated?new Date(m.lastUpdated).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Not yet updated';
+  const type=m.measureType||'target-actual';
+
+  const metaChips=[
+    pillar?`<span class="metric-meta-chip">${pillar.icon} ${pillar.name}</span>`:'',
+    goal?`<span class="metric-meta-chip">${goal.label}: ${escHtml(goal.title)}</span>`:'',
+    `<span class="metric-meta-chip status-badge status-${m.status}">${statusLabels[m.status]||m.status}</span>`,
+    `<span class="metric-meta-chip">${MT_ICONS[type]||''} ${MT_LABELS[type]||type}</span>`,
+  ].filter(Boolean).join('');
+
+  // ── achieved banner — shown for any type when status=achieved ──
+  const achievedBanner=(m.status==='achieved')?`<div class="achieved-banner">
+    <div class="achieved-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div><div class="achieved-text-main">Achieved</div><div class="achieved-text-sub">This milestone has been completed</div></div>
+  </div>`:'';
+
+  let html=`<button class="metric-back-btn" onclick="goBackFromMetric()">← Back to Dashboard</button>
+  ${achievedBanner}
+  <div class="metric-detail-header">
+    <div class="metric-detail-eyebrow">${pillar?pillar.icon+' '+pillar.name+' · ':''} ${goal?goal.label+': '+goal.title:''}</div>
+    <div class="metric-detail-title">${escHtml(m.name)}</div>
+    ${metaChips?`<div class="metric-detail-meta">${metaChips}</div>`:''}
+  </div>
+  <div class="metric-detail-grid">`;
+
+  // ── TYPE-SPECIFIC PRIMARY CARDS ──
+  if(type==='binary'){
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Last Updated</div><div class="mdc-value">${lastUpd}</div></div>`;
+
+  } else if(type==='target-actual'){
+    if(m.noDataTA){
+      html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Progress</div><div class="no-data-state">⏳ No data available yet — check back soon.</div></div>`;
+    } else {
+      const base=parseFloat(m.baseline)||0;
+      const cur=parseFloat(m.value)||0;
+      const tgt=parseFloat(m.target)||0;
+      const needsDec=m.trend==='good-down'||m.trend==='down';
+      let pct=0;
+      if(tgt!==base)pct=needsDec?Math.round(Math.max(0,Math.min(100,(base-cur)/(base-tgt)*100))):Math.round(Math.max(0,Math.min(100,(cur-base)/(tgt-base)*100)));
+      const unit=m.unit!=='#'?m.unit:'';
+      // actual position %
+      const range=Math.abs(tgt-base)||1;
+      const actualPct=needsDec?Math.round(Math.max(0,Math.min(100,(base-cur)/range*100))):Math.round(Math.max(0,Math.min(100,(cur-base)/range*100)));
+      const targetPct=100;
+      const pColor=pct>=70?'progress-green':pct>=40?'progress-amber':'progress-red';
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Current (Actual)</div><div class="mdc-big-value">${escHtml(m.value)}${unit}</div></div>`;
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Baseline</div><div class="mdc-big-value" style="font-size:26px">${show(m.baseline)?escHtml(m.baseline)+unit:'—'}</div></div>`;
+      html+=`<div class="metric-detail-card metric-detail-card-full">
+        <div class="mdc-label">Progress Toward Target</div>
+        <div class="bullet-chart-wrap">
+          <div class="bullet-track">
+            <div class="bullet-actual" style="width:${Math.min(actualPct,100)}%"></div>
+            <div class="bullet-actual-label" style="left:${Math.min(actualPct,100)}%">${escHtml(m.value)}${unit}</div>
+          </div>
+        </div>
+        <div class="progress-bar" style="height:6px;margin-top:8px"><div class="progress-fill ${pColor}" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px"><span>${pct}% complete</span><span>Target: ${escHtml(m.target)}${unit}</span></div>
+        <div class="bullet-legend" style="margin-top:12px">
+          <span><span class="bullet-legend-dot" style="background:var(--richmond-navy)"></span>Actual</span>
+        </div>
+      </div>`;
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Last Updated</div><div class="mdc-value">${lastUpd}</div></div>`;
+    }
+
+  } else if(type==='directional'){
+    if(m.noData){
+      html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Trend</div><div class="no-data-state">⏳ No data available yet — check back soon.</div></div>`;
+    } else {
+      const history=m.valueHistory||[];
+      const unit=m.unitDir||m.unit||'';const unt=unit!=='#'?unit:'';
+      const latest=history.length?parseFloat(history[history.length-1].value):NaN;
+      const base=parseFloat(m.dirBaseline||m.baseline)||0;
+      const tgt=parseFloat(m.dirTarget||m.target)||0;
+      const delta=isNaN(latest)?null:latest-base;
+      const needsDec=m.trend==='good-down'||m.trend==='down';
+      const deltaGood=delta===null?null:(needsDec?delta<0:delta>0);
+      const deltaBadge=delta===null?'':`<span class="delta-badge ${deltaGood?'delta-up':delta===0?'delta-flat':'delta-down'}">${delta>=0?'▲':'▼'} ${Math.abs(delta).toFixed(2)}${unt} from baseline</span>`;
+
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Latest Value</div><div class="mdc-big-value">${isNaN(latest)?'—':latest+unt}</div>${deltaBadge}</div>`;
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Baseline</div><div class="mdc-big-value" style="font-size:22px">${escHtml(m.dirBaseline||'')?escHtml(m.dirBaseline||'')+unt:'—'}</div></div>`;
+
+      // Sparkline chart
+      const chartId='sparkline-'+m.id+'-'+Date.now();
+      html+=`<div class="metric-detail-card metric-detail-card-full">
+        <div class="mdc-label">Trend Over Time</div>
+        <div class="sparkline-wrap" style="position:relative;height:180px;margin-top:8px"><canvas id="${chartId}"></canvas></div>
+      </div>`;
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Last Updated</div><div class="mdc-value">${lastUpd}</div></div>`;
+
+      // store chart data for post-render
+      window._pendingSparkline={id:chartId,history,base,unit:unt,needsDec};
+    }
+
+  } else if(type==='stage'){
+    const stageList=(m.stages||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const cur=m.currentStage||'';
+    const curIdx=stageList.indexOf(cur);
+    if(!stageList.length){
+      html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Stage Pipeline</div><div class="no-data-state">No stages defined yet.</div></div>`;
+    } else {
+      const pipeHtml=stageList.map((s,i)=>{
+        const isDone=i<curIdx;const isActive=i===curIdx;
+        const cls=isDone?'stage-done':isActive?'stage-active':'';
+        return `<div class="stage-node"><span class="stage-pill ${cls}">${escHtml(s)}</span>${i<stageList.length-1?'<span class="stage-arrow">→</span>':''}</div>`;
+      }).join('');
+      html+=`<div class="metric-detail-card metric-detail-card-full">
+        <div class="mdc-label">Pipeline Progress</div>
+        <div class="stage-pipeline" style="margin-top:8px">${pipeHtml}</div>
+        ${cur?`<div style="margin-top:14px;font-size:13px;color:var(--text-secondary)">Currently at stage <strong>${escHtml(cur)}</strong> (${curIdx+1} of ${stageList.length})</div>`:''}
+      </div>`;
+      html+=`<div class="metric-detail-card"><div class="mdc-label">Last Updated</div><div class="mdc-value">${lastUpd}</div></div>`;
+    }
+  }
+
+  // ── SHARED CONDITIONAL CARDS ──
+  if(show(m.targetDate)){
+    const td=new Date(m.targetDate+'T00:00:00');
+    const fmt=isNaN(td)?m.targetDate:td.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Due Date</div><div class="mdc-value" style="font-size:16px;font-weight:600">📅 ${fmt}</div></div>`;
+  }
+  if(show(m.startDate)){
+    const sd=new Date(m.startDate+'T00:00:00');
+    const sfmt=isNaN(sd)?m.startDate:sd.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Start Date</div><div class="mdc-value" style="font-size:16px;font-weight:600">🗓 ${sfmt}</div></div>`;
+  }
+  if(show(m.recentValue)){
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Most Recent Value</div><div class="mdc-big-value">${escHtml(m.recentValue)}</div></div>`;
+  }
+  if(show(m.recentValueDate)){
+    const rvd=new Date(m.recentValueDate+'T00:00:00');
+    const rvfmt=isNaN(rvd)?m.recentValueDate:rvd.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Most Recent Value Date</div><div class="mdc-value" style="font-size:16px;font-weight:600">📅 ${rvfmt}</div></div>`;
+  }
+  if(show(m.baselineDate)){
+    const bd=new Date(m.baselineDate+'T00:00:00');
+    const bdfmt=isNaN(bd)?m.baselineDate:bd.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Baseline Date</div><div class="mdc-value" style="font-size:16px;font-weight:600">📅 ${bdfmt}</div></div>`;
+  }
+  if(show(m.description)){
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Description</div><div class="metric-description">${escHtml(m.description)}</div></div>`;
+  }
+  if(show(m.departments)){
+    const depts=Array.isArray(m.departments)?m.departments:m.departments.split(',').map(d=>d.trim()).filter(Boolean);
+    const chips=depts.map(d=>`<span class="dept-chip">🏢 ${escHtml(d)}</span>`).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Departments Involved</div><div class="dept-chips">${chips}</div></div>`;
+  }
+  if((m.partners||[]).length){
+    const chips=m.partners.map(p=>{
+      const name=typeof p==='string'?p:p.name;const url=typeof p==='object'?p.url:'';
+      return url?`<a class="partner-chip" href="${escHtml(url)}" target="_blank" rel="noopener">🤝 ${escHtml(name)}</a>`:`<span class="partner-chip">🤝 ${escHtml(name)}</span>`;
+    }).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Community Partners</div><div class="partner-chips-row">${chips}</div></div>`;
+  }
+  if((m.resources||[]).length){
+    const btns=m.resources.map(r=>`<a class="resource-btn${r.type==='pdf'?' pdf-btn':''}" href="${escHtml(r.url)}" target="_blank" rel="noopener">${r.type==='pdf'?'📄':'🔗'} ${escHtml(r.label)}</a>`).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Resources &amp; Reports</div><div class="resource-btns">${btns}</div></div>`;
+  }
+
+  html+=`</div>`; // close grid
+
+  document.getElementById('metric-detail-inner').innerHTML=html;
+  document.getElementById('metric-detail-inner').dataset.fromPillar=pillar?pillar.id:'';
+  switchView('metric',null);
+  window.scrollTo(0,0);
+
+  // render sparkline after DOM settles
+  if(window._pendingSparkline){
+    const sp=window._pendingSparkline;window._pendingSparkline=null;
+    requestAnimationFrame(()=>renderSparkline(sp));
+  }
+}
+
+function renderSparkline({id,history,base,unit,needsDec}){
+  const canvas=document.getElementById(id);if(!canvas)return;
+  const labels=history.map(h=>{const d=new Date(h.date);return isNaN(d)?h.date:d.toLocaleDateString('en-US',{month:'short',day:'numeric'});});
+  const data=history.map(h=>parseFloat(h.value));
+  new Chart(canvas,{type:'line',
+    data:{labels,datasets:[
+      {label:'Value',data,borderColor:'#1B2A4A',backgroundColor:'rgba(27,42,74,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1B2A4A'},
+      {label:'Baseline',data:Array(data.length).fill(base),borderColor:'rgba(27,42,74,.3)',borderDash:[4,4],pointRadius:0,fill:false},
+
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{font:{size:11},color:'#5A6478',boxWidth:12}},
+        tooltip:{callbacks:{label:c=>` ${c.raw}${unit}`}}},
+      scales:{y:{ticks:{color:'#5A6478',font:{size:11},callback:v=>v+unit},grid:{color:'rgba(27,42,74,.07)'},border:{color:'rgba(27,42,74,.1)'}},
+              x:{ticks:{color:'#5A6478',font:{size:11},maxRotation:30},grid:{display:false},border:{color:'rgba(27,42,74,.1)'}}}}
+  });
+}
+
+
+// ════════════════════════════════════════════════════
+// GOAL DETAIL PAGE
+// ════════════════════════════════════════════════════
+function openGoalDetail(goalId){
+  const g=state.goals.find(x=>x.id===goalId);if(!g)return;
+  const pillar=PILLARS.find(p=>p.id===g.pillar);
+  const metrics=state.metrics.filter(m=>m.goalId===g.id);
+  const show=v=>v&&String(v).trim()!=='';
+  const statusLabels={'not-started':'Not Started','on-track':'On Track','off-track':'Off Track','at-risk':'At Risk','achieved':'Achieved','not-achieved':'Not Achieved','canceled':'Canceled'};
+  const lastUpd=g.lastUpdated?new Date(g.lastUpdated).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Not yet updated';
+
+  let html=`<button class="metric-back-btn" onclick="goBackFromGoal('${g.pillar}')">← Back to Dashboard</button>
+  <div class="metric-detail-header">
+    <div class="metric-detail-eyebrow">${pillar?pillar.icon+' '+pillar.name:''}</div>
+    <div class="metric-detail-title">${escHtml(g.label)}: ${escHtml(g.title)}</div>
+    <div class="metric-detail-meta"><span class="metric-meta-chip status-badge status-${g.status}">${statusLabels[g.status]||g.status}</span></div>
+  </div>
+  <div class="metric-detail-grid">`;
+
+  // Last Updated always shown
+  html+=`<div class="metric-detail-card"><div class="mdc-label">Last Updated</div><div class="mdc-value">${lastUpd}</div></div>`;
+
+  // Metric count card
+  if(metrics.length){
+    html+=`<div class="metric-detail-card"><div class="mdc-label">Metrics Tracked</div><div class="mdc-value" style="font-size:20px;font-weight:700;color:var(--richmond-navy)">${metrics.length}</div></div>`;
+  }
+
+  // Description
+  if(show(g.description)){
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Description</div><div class="mdc-value" style="line-height:1.7;white-space:pre-wrap">${escHtml(g.description)}</div></div>`;
+  }
+
+  // Departments
+  if(show(g.departments)){
+    const depts=(g.departments||'').split(',').map(d=>d.trim()).filter(Boolean);
+    const chips=depts.map(d=>`<span class="dept-chip">🏢 ${escHtml(d)}</span>`).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Departments Involved</div><div class="dept-chips">${chips}</div></div>`;
+  }
+
+  // Resources
+  if(g.resources&&g.resources.length){
+    const btns=g.resources.map(r=>`<a class="resource-btn${r.type==='pdf'?' pdf-btn':''}" href="${escHtml(r.url)}" target="_blank" rel="noopener">${r.type==='pdf'?'📄':'🔗'} ${escHtml(r.label)}</a>`).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Resources &amp; Reports</div><div class="resource-btns">${btns}</div></div>`;
+  }
+
+  // Partners
+  if(g.partners&&g.partners.length){
+    const chips=g.partners.map(p=>p.url?`<a class="partner-chip partner-chip-link" href="${escHtml(p.url)}" target="_blank" rel="noopener">🤝 ${escHtml(p.name)}</a>`:`<span class="partner-chip">🤝 ${escHtml(p.name)}</span>`).join('');
+    html+=`<div class="metric-detail-card metric-detail-card-full"><div class="mdc-label">Community Partners</div><div class="dept-chips">${chips}</div></div>`;
+  }
+
+  html+=`</div>`;
+
+  const inner=document.getElementById('goal-detail-inner');
+  inner.innerHTML=html;
+  inner.dataset.fromPillar=g.pillar;
+  switchView('goal-detail',null);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-dashboard').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goBackFromGoal(pillarId){
+  const fp=pillarId||document.getElementById('goal-detail-inner').dataset.fromPillar;
+  switchView('dashboard',null);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-dashboard').classList.add('active');
+  if(fp){
+    const idx=PILLARS.findIndex(p=>p.id===fp);
+    if(idx>=0){
+      const tabs=document.querySelectorAll('.pillar-tab');
+      if(tabs[idx])switchPillar(fp,tabs[idx]);
+    }
+  }
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════
+// GOAL DEPT MULTI-SELECT (mirrors metric dept, uses goal-dept-* IDs)
+// ════════════════════════════════════════════════════
+let _goalDeptSelected=new Set();
+
+function initGoalDeptOptions(){renderGoalDeptOptions('');}
+
+function renderGoalDeptOptions(filter){
+  const list=document.getElementById('goal-dept-options-list');if(!list)return;
+  const q=filter.toLowerCase();
+  const filtered=DEPARTMENTS.filter(d=>!q||d.toLowerCase().includes(q));
+  list.innerHTML=filtered.map(d=>{
+    const sel=_goalDeptSelected.has(d);
+    return`<label class="dept-option${sel?' selected':''}" onclick="event.stopPropagation()">
+      <input type="checkbox"${sel?' checked':''} onchange="toggleGoalDept('${escHtml(d).replace(/'/g,"\'")}')" onclick="event.stopPropagation()">
+      ${escHtml(d)}
+    </label>`;
+  }).join('');
+}
+
+function filterGoalDeptOptions(val){renderGoalDeptOptions(val);}
+
+function toggleGoalDept(name){
+  if(_goalDeptSelected.has(name))_goalDeptSelected.delete(name);
+  else _goalDeptSelected.add(name);
+  const s=document.getElementById('goal-dept-search');
+  renderGoalDeptOptions(s?s.value:'');
+  renderGoalDeptChips();
+  updateGoalDeptTriggerText();
+}
+
+function renderGoalDeptChips(){
+  const container=document.getElementById('goal-dept-selected-chips');if(!container)return;
+  container.innerHTML=[..._goalDeptSelected].map(d=>`
+    <span class="dept-selected-chip">${escHtml(d)}
+      <button class="dept-chip-remove" type="button" onclick="toggleGoalDept('${escHtml(d).replace(/'/g,"\'")}')" title="Remove">×</button>
+    </span>`).join('');
+}
+
+function updateGoalDeptTriggerText(){
+  const el=document.getElementById('goal-dept-trigger-text');if(!el)return;
+  const count=_goalDeptSelected.size;
+  if(count===0){el.textContent='Select departments…';el.classList.add('placeholder');}
+  else{el.textContent=count===1?[..._goalDeptSelected][0]:`${count} departments selected`;el.classList.remove('placeholder');}
+}
+
+function toggleGoalDeptDropdown(e){
+  e.stopPropagation();
+  const trigger=document.getElementById('goal-dept-trigger');
+  const dropdown=document.getElementById('goal-dept-dropdown');
+  const isOpen=dropdown.classList.contains('open');
+  if(isOpen){closeGoalDeptDropdown();}
+  else{
+    trigger.classList.add('open');dropdown.classList.add('open');
+    const search=document.getElementById('goal-dept-search');
+    if(search){search.value='';renderGoalDeptOptions('');}
+    setTimeout(()=>search&&search.focus(),50);
+  }
+}
+
+function closeGoalDeptDropdown(){
+  document.getElementById('goal-dept-trigger')?.classList.remove('open');
+  document.getElementById('goal-dept-dropdown')?.classList.remove('open');
+}
+
+function setGoalDeptSelections(arr){
+  _goalDeptSelected=new Set(arr.filter(d=>DEPARTMENTS.includes(d)));
+  renderGoalDeptOptions('');renderGoalDeptChips();updateGoalDeptTriggerText();
+}
+
+function getGoalDeptSelections(){return[..._goalDeptSelected];}
+
+// ════════════════════════════════════════════════════
+// GOAL RESOURCE & PARTNER ROWS
+// ════════════════════════════════════════════════════
+function addGoalResourceRow(data){
+  const list=document.getElementById('goal-modal-resource-list');
+  const row=document.createElement('div');row.className='resource-item';
+  const type=data?.type||'link';
+  const label=data?.label||'';
+  const url=data?.url||'';
+  const isPdf=type==='pdf';
+  row.innerHTML=`
+    <select title="Type" onchange="switchGoalResourceType(this)">
+      <option value="link"${!isPdf?' selected':''}>🔗 Link</option>
+      <option value="pdf"${isPdf?' selected':''}>📄 PDF</option>
+    </select>
+    <input type="text" placeholder="Label e.g. Annual Report 2024" value="${escHtml(label)}" style="width:150px;flex-shrink:0">
+    <div class="resource-url-wrap" style="flex:1;min-width:0;display:${isPdf?'none':'flex'}">
+      <input type="url" placeholder="https://…" value="${escHtml(!isPdf?url:'')}" style="width:100%">
+    </div>
+    <div class="resource-file-wrap" style="display:${isPdf?'flex':'none'}">
+      <label class="resource-file-btn">📎 Choose PDF
+        <input type="file" accept="application/pdf" style="display:none" onchange="handleGoalPdfUpload(this)">
+      </label>
+      <span class="resource-file-name">${isPdf&&url?escHtml(label||'File attached'):'No file chosen'}</span>
+      <input type="hidden" class="resource-pdf-data" value="${isPdf?escHtml(url):''}">
+    </div>
+    <button class="resource-remove" onclick="this.closest('.resource-item').remove()" type="button">×</button>`;
+  list.appendChild(row);
+}
+
+function switchGoalResourceType(sel){
+  const row=sel.closest('.resource-item');
+  const isPdf=sel.value==='pdf';
+  row.querySelector('.resource-url-wrap').style.display=isPdf?'none':'flex';
+  row.querySelector('.resource-file-wrap').style.display=isPdf?'flex':'none';
+}
+
+function handleGoalPdfUpload(input){
+  const file=input.files[0];if(!file)return;
+  const row=input.closest('.resource-item');
+  const nameEl=row.querySelector('.resource-file-name');
+  const dataEl=row.querySelector('.resource-pdf-data');
+  const labelInput=row.querySelectorAll('input[type=text]')[0];
+  if(labelInput&&!labelInput.value.trim())labelInput.value=file.name.replace(/\.pdf$/i,'');
+  nameEl.textContent=file.name;
+  const reader=new FileReader();
+  reader.onload=e=>{dataEl.value=e.target.result;nameEl.title=file.name;};
+  reader.readAsDataURL(file);
+}
+
+function addGoalPartnerRow(data){
+  const list=document.getElementById('goal-modal-partner-list');
+  const row=document.createElement('div');row.className='partner-item';
+  const name=typeof data==='string'?data:(data?.name||'');
+  const url=typeof data==='object'?data?.url||'':'';
+  row.innerHTML=`<input class="partner-name-input" type="text" placeholder="Organization name" value="${escHtml(name)}">
+    <input class="partner-url-input" type="url" placeholder="Link URL (optional)" value="${escHtml(url)}">
+    <button class="resource-remove" onclick="this.closest('.partner-item').remove()" type="button">×</button>`;
+  list.appendChild(row);
+}
+
+function goBackFromMetric(){
+  const fp=document.getElementById('metric-detail-inner').dataset.fromPillar;
+  switchView('dashboard',null);
+  // re-activate the nav dashboard btn
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-dashboard').classList.add('active');
+  if(fp){
+    const idx=PILLARS.findIndex(p=>p.id===fp);
+    if(idx>=0){
+      const tabs=document.querySelectorAll('.pillar-tab');
+      if(tabs[idx])switchPillar(fp,tabs[idx]);
+    }
+  }
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════
+// VIEW / PANEL SWITCHING
+// ════════════════════════════════════════════════════
+function switchView(name,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(btn){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  if(name==='admin'){populatePillarFilter();renderMetricsTable();}
+}
+
+function switchPanel(name,btn){
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='history')renderHistory();
+  if(name==='goals')renderGoalStatusGrid();
+  if(name==='metrics')renderMetricsTable();
+  if(name==='users')renderUsers();
+}
+
+// ════════════════════════════════════════════════════
+// ADMIN — METRICS TABLE
+// ════════════════════════════════════════════════════
+function renderMetricsTable(){
+  const search=(document.getElementById('metric-search')?.value||'').toLowerCase();
+  const pf=document.getElementById('pillar-filter')?.value||'';
+  const sf=document.getElementById('status-filter')?.value||'';
+  const filtered=state.metrics.filter(m=>{
+    const goal=state.goals.find(g=>g.id===m.goalId);
+    const pillar=goal?PILLARS.find(p=>p.id===goal.pillar):null;
+    return(!search||m.name.toLowerCase().includes(search)||(goal&&goal.title.toLowerCase().includes(search)))
+      &&(!pf||(pillar&&pillar.id===pf))&&(!sf||m.status===sf);
+  });
+  const tbody=document.getElementById('metrics-tbody');if(!tbody)return;
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="es-icon">🔍</div>No metrics match your filters</div></td></tr>`;return;}
+  const sl={'not-started':'Not Started','on-track':'On Track','off-track':'Off Track','at-risk':'At Risk','achieved':'Achieved','not-achieved':'Not Achieved','canceled':'Canceled'};
+  tbody.innerHTML=filtered.map(m=>{
+    const goal=state.goals.find(g=>g.id===m.goalId);
+    const pillar=goal?PILLARS.find(p=>p.id===goal.pillar):null;
+    const rc=(m.resources||[]).length;const pc=(m.partners||[]).length;
+    return `<tr>
+      <td><span class="pillar-tag">${pillar?pillar.short:'—'}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${goal?goal.label+': '+goal.title:'—'}</td>
+      <td class="metric-cell" style="font-weight:500">${m.name}</td>
+      <td><span class="rc-badge">${{binary:'✅ Binary','target-actual':'🎯 T vs A',directional:'📈 Trend',stage:'🔄 Stage'}[m.measureType||'target-actual']||m.measureType}</span></td>
+      <td><span style="color:var(--text-muted);font-size:13px">${m.baseline||'—'}</span> <span style="color:var(--text-muted);font-size:11px">${m.unit||''}</span></td>
+      <td><strong>${m.recentValue||m.value||'—'}</strong> <span style="color:var(--text-muted);font-size:11px">${m.unit||''}</span></td>
+      <td>${renderTrendBadge(m.trend)}</td>
+      <td><span class="status-badge status-${m.status}">${sl[m.status]||m.status}</span></td>
+      <td style="white-space:nowrap">${rc?`<span class="rc-badge">📎${rc}</span> `:''}${pc?`<span class="rc-badge">🤝${pc}</span>`:''}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="openEditModal('${m.id}')">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTrendBadge(t){
+  const m={up:['▲','trend-up'],'up-bad':['▲','trend-up-bad'],down:['▼','trend-down'],flat:['→','trend-flat'],'good-down':['▼','trend-good-down']};
+  const[l,cls]=m[t]||['—','trend-flat'];return`<span class="metric-trend ${cls}">${l}</span>`;
+}
+
+function populatePillarFilter(){
+  const sel=document.getElementById('pillar-filter');
+  if(!sel||sel.options.length>1)return;
+  PILLARS.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.short;sel.appendChild(o);});
+}
+
+// ════════════════════════════════════════════════════
+// ADMIN — GOAL STATUS GRID
+// ════════════════════════════════════════════════════
+function renderGoalStatusGrid(){
+  const c=document.getElementById('goal-status-grid');if(!c)return;
+  c.innerHTML=PILLARS.map(p=>{
+    const goals=state.goals.filter(g=>g.pillar===p.id);
+    return `<div style="margin-bottom:24px">
+      <div style="font-family:var(--font-display);font-size:16px;color:var(--richmond-navy);margin-bottom:10px">${p.icon} ${p.name}</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)">
+        ${goals.map(g=>{
+          return`<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:11px;font-weight:600;color:var(--richmond-red);margin-bottom:2px">${g.label}</div>
+              <div style="font-size:13.5px;font-weight:500">${g.title}</div>
+              <div style="margin-top:8px;max-width:320px">${renderGoalStatusBar(g,true)}</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="openGoalModal('${g.id}')">Edit</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+// ADMIN — HISTORY
+// ════════════════════════════════════════════════════
+function renderHistory(){
+  const tbody=document.getElementById('history-tbody');if(!tbody)return;
+  if(!state.history.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="es-icon">📋</div>No history yet.</div></td></tr>`;return;}
+  tbody.innerHTML=[...state.history].reverse().slice(0,100).map(h=>`<tr>
+    <td style="white-space:nowrap">${new Date(h.ts).toLocaleString()}</td>
+    <td>${h.metric}</td>
+    <td><span style="color:var(--danger)">${h.oldVal}</span></td>
+    <td><span style="color:var(--success)">${h.newVal}</span></td>
+    <td>${h.changedBy}</td>
+    <td><span class="tag" style="background:var(--neutral-bg);color:var(--neutral)">${h.source}</span></td>
+  </tr>`).join('');
+}
+function logHistory(metric,oldVal,newVal,source='Manual'){
+  state.history.push({ts:new Date().toISOString(),metric,oldVal,newVal,changedBy:currentUser?currentUser.name:'Admin',source});
+}
+
+// ════════════════════════════════════════════════════
+// ADMIN — USERS
+// ════════════════════════════════════════════════════
+function renderUsers(){
+  const c=document.getElementById('users-list');if(!c)return;
+  const users=loadUsers();const isOwner=currentUser&&currentUser.role==='owner';
+  if(!users.length){c.innerHTML=`<div class="empty-state"><div class="es-icon">👥</div>No registered users yet.</div>`;return;}
+  c.innerHTML=users.map(u=>{
+    const initials=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const isSelf=currentUser&&u.email===currentUser.email;
+    return`<div class="user-card">
+      <div class="user-info">
+        <div class="user-avatar-sm">${initials}</div>
+        <div>
+          <div class="user-detail-name">${escHtml(u.name)}${isSelf?' <span style="font-size:11px;color:var(--text-muted)">(you)</span>':''}</div>
+          <div class="user-detail-email">${escHtml(u.email)}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        ${isOwner&&!isSelf
+          ?`<select class="role-select" onchange="updateUserRole('${u.id}',this.value)">
+              <option value="viewer"${u.role==='viewer'?' selected':''}>Viewer</option>
+              <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
+              <option value="owner"${u.role==='owner'?' selected':''}>Owner</option>
+            </select>`
+          :`<span class="tag" style="background:var(--neutral-bg);color:var(--neutral)">${u.role}</span>`}
+        ${isOwner&&!isSelf?`<button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:rgba(176,28,46,.4)" onclick="removeUser('${u.id}')">Remove</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function updateUserRole(userId,newRole){
+  if(!currentUser||currentUser.role!=='owner'){showToast('Only Owners can change roles','error');return;}
+  if(newRole==='owner'&&!confirm('Grant Owner role? Owners have full access including data reset.'))return;
+  const users=loadUsers();const u=users.find(x=>x.id===userId);if(!u)return;
+  u.role=newRole;saveUsers(users);showToast(`Role updated to ${newRole}`,'success');renderUsers();
+}
+function removeUser(userId){
+  if(!confirm('Remove this user?'))return;
+  saveUsers(loadUsers().filter(u=>u.id!==userId));renderUsers();showToast('User removed','success');
+}
+
+// ════════════════════════════════════════════════════
+// MEASURE TYPE UI
+// ════════════════════════════════════════════════════
+let _currentMeasureType='target-actual';
+
+function selectMeasureType(type){
+  _currentMeasureType=type;
+  document.querySelectorAll('.measure-type-card').forEach(c=>c.classList.toggle('selected',c.dataset.type===type));
+  document.querySelectorAll('.mt-fields').forEach(f=>f.style.display='none');
+  const el=document.getElementById('mt-fields-'+type);
+  if(el)el.style.display='block';
+  // show/hide shared fields (always visible once type chosen)
+  document.getElementById('mt-shared-fields').style.display='block';
+}
+
+function toggleNoData(which){
+  const cb=document.getElementById('modal-no-data-'+which);
+  const fields=document.getElementById('mt-'+(which==='ta'?'ta':'dir')+'-data-fields');
+  if(fields)fields.style.display=cb.checked?'none':'block';
+}
+
+function buildStageSelect(stagesStr,currentStage){
+  const sel=document.getElementById('modal-current-stage');
+  sel.innerHTML='<option value="">— select current stage —</option>';
+  const stages=stagesStr.split(',').map(s=>s.trim()).filter(Boolean);
+  stages.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(s===currentStage)o.selected=true;sel.appendChild(o);});
+}
+
+// ════════════════════════════════════════════════════
+// METRIC MODAL
+// ════════════════════════════════════════════════════
+function openEditModal(metricId){
+  const m=state.metrics.find(x=>x.id===metricId);if(!m)return;
+  editingMetricId=metricId;
+  document.getElementById('modal-metric-name').textContent=m.name;
+
+  // hide shared fields until type is selected (already selected if editing)
+  document.getElementById('mt-shared-fields').style.display=m.measureType?'block':'none';
+
+  // select measure type
+  selectMeasureType(m.measureType||'target-actual');
+
+  // target-actual
+  document.getElementById('modal-no-data-ta').checked=!!m.noDataTA;
+  document.getElementById('mt-ta-data-fields').style.display=m.noDataTA?'none':'block';
+  document.getElementById('modal-value').value=m.value||'';
+  document.getElementById('modal-baseline').value=m.baseline||'';
+  document.getElementById('modal-unit').value=m.unit||'';
+
+  // directional
+  document.getElementById('modal-no-data-dir').checked=!!m.noData;
+  document.getElementById('mt-dir-data-fields').style.display=m.noData?'none':'block';
+  document.getElementById('modal-dir-baseline').value=m.dirBaseline||m.baseline||'';
+  document.getElementById('modal-unit-dir').value=m.unitDir||m.unit||'';
+
+  // stage
+  document.getElementById('modal-stages').value=m.stages||'';
+  buildStageSelect(m.stages||'',m.currentStage||'');
+  document.getElementById('modal-stages').oninput=function(){buildStageSelect(this.value,document.getElementById('modal-current-stage').value);};
+
+  // shared
+  document.getElementById('modal-target-date').value=m.targetDate||'';
+  document.getElementById('modal-start-date').value=m.startDate||'';
+  document.getElementById('modal-recent-value').value=m.recentValue||'';
+  document.getElementById('modal-recent-value-date').value=m.recentValueDate||'';
+  document.getElementById('modal-baseline-date').value=m.baselineDate||'';
+  const tabd=document.getElementById('modal-baseline-date-ta');if(tabd)tabd.value=m.baselineDate||'';
+  document.getElementById('modal-trend').value=m.trend||'flat';
+  document.getElementById('modal-status').value=m.status||'not-started';
+  document.getElementById('modal-description').value=m.description||'';
+  initDeptOptions();
+  setDeptSelections((m.departments||'').split(',').map(d=>d.trim()).filter(Boolean));
+
+  const rl=document.getElementById('modal-resource-list');rl.innerHTML='';
+  (m.resources||[]).forEach(r=>addResourceRow(r));
+  const pl=document.getElementById('modal-partner-list');pl.innerHTML='';
+  (m.partners||[]).forEach(p=>addPartnerRow(typeof p==='string'?{name:p,url:''}:p));
+
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function saveMetric(){
+  if(!editingMetricId)return;
+  const m=state.metrics.find(x=>x.id===editingMetricId);if(!m)return;
+  const type=_currentMeasureType;
+  m.measureType=type;
+
+  if(type==='binary'){
+    // no type-specific data fields; status drives achieved display
+  } else if(type==='target-actual'){
+    m.noDataTA=document.getElementById('modal-no-data-ta').checked;
+    if(!m.noDataTA){
+      logHistory(m.name,m.value,document.getElementById('modal-value').value);
+      m.value=document.getElementById('modal-value').value;
+      m.baseline=document.getElementById('modal-baseline').value;
+      m.unit=document.getElementById('modal-unit').value;
+    }
+  } else if(type==='directional'){
+    m.noData=document.getElementById('modal-no-data-dir').checked;
+    m.dirBaseline=document.getElementById('modal-dir-baseline').value;
+    m.unitDir=document.getElementById('modal-unit-dir').value;
+    m.baseline=m.dirBaseline;m.unit=m.unitDir;
+  } else if(type==='stage'){
+    m.stages=document.getElementById('modal-stages').value;
+    m.currentStage=document.getElementById('modal-current-stage').value;
+    m.value=m.currentStage;
+  }
+
+  // shared
+  m.targetDate=document.getElementById('modal-target-date').value;
+  m.startDate=document.getElementById('modal-start-date').value;
+  m.recentValue=document.getElementById('modal-recent-value').value;
+  m.recentValueDate=document.getElementById('modal-recent-value-date').value;
+  m.baselineDate=(_currentMeasureType==='target-actual'
+    ?(document.getElementById('modal-baseline-date-ta')?.value||'')
+    :(document.getElementById('modal-baseline-date')?.value||''))||m.baselineDate||'';
+  m.trend=document.getElementById('modal-trend').value;
+  m.status=document.getElementById('modal-status').value;
+  m.description=document.getElementById('modal-description').value;
+  m.departments=getDeptSelections().join(',');
+  m.lastUpdated=new Date().toISOString();
+
+  m.resources=[];
+  document.querySelectorAll('#modal-resource-list .resource-item').forEach(row=>{
+    const type2=row.querySelector('select').value;
+    const label=row.querySelectorAll('input[type=text]')[0].value.trim();
+    if(type2==='pdf'){
+      const pdfData=row.querySelector('.resource-pdf-data')?.value||'';
+      if(label&&pdfData)m.resources.push({type:'pdf',label,url:pdfData});
+    } else {
+      const url=row.querySelector('.resource-url-wrap input')?.value.trim()||'';
+      if(label&&url)m.resources.push({type:'link',label,url});
+    }
+  });
+  m.partners=[];
+  document.querySelectorAll('#modal-partner-list .partner-item').forEach(row=>{
+    const name=row.querySelector('.partner-name-input').value.trim();
+    const url=row.querySelector('.partner-url-input').value.trim();
+    if(name)m.partners.push({name,url});
+  });
+
+  autoUpdateGoalStatus(m.goalId);
+  saveState();renderAll();renderMetricsTable();renderHistory();
+  closeModal('edit-modal');showToast('Metric updated','success');
+}
+
+function autoUpdateGoalStatus(goalId){
+  const goal=state.goals.find(g=>g.id===goalId);if(!goal)return;
+  // Only auto-promote to 'on-track' from 'not-started' — never demote or override manually set completed statuses
+  const completed=['achieved','not-achieved','canceled'];
+  if(completed.includes(goal.status))return;
+  const metrics=state.metrics.filter(m=>m.goalId===goalId);
+  const anyActive=metrics.some(m=>m.status!=='not-started');
+  if(anyActive&&goal.status==='not-started'){
+    goal.status='on-track';
+  }
+}
+
+function addResourceRow(data){
+  const list=document.getElementById('modal-resource-list');
+  const row=document.createElement('div');row.className='resource-item';
+  const type=data?.type||'link';
+  const label=data?.label||'';
+  const url=data?.url||'';
+  const isPdf=type==='pdf';
+
+  row.innerHTML=`
+    <select title="Type" onchange="switchResourceType(this)">
+      <option value="link"${!isPdf?' selected':''}>🔗 Link</option>
+      <option value="pdf"${isPdf?' selected':''}>📄 PDF</option>
+    </select>
+    <input type="text" placeholder="Label e.g. Annual Report 2024" value="${escHtml(label)}" style="width:150px;flex-shrink:0">
+    <div class="resource-url-wrap" style="flex:1;min-width:0;display:${isPdf?'none':'flex'}">
+      <input type="url" placeholder="https://…" value="${escHtml(!isPdf?url:'')}" style="width:100%">
+    </div>
+    <div class="resource-file-wrap" style="display:${isPdf?'flex':'none'}">
+      <label class="resource-file-btn">📎 Choose PDF
+        <input type="file" accept="application/pdf" style="display:none" onchange="handlePdfUpload(this)">
+      </label>
+      <span class="resource-file-name">${isPdf&&url?escHtml(label||'File attached'):'No file chosen'}</span>
+      <input type="hidden" class="resource-pdf-data" value="${isPdf?escHtml(url):''}">
+    </div>
+    <button class="resource-remove" onclick="this.closest('.resource-item').remove()" type="button">×</button>`;
+  list.appendChild(row);
+}
+
+function switchResourceType(sel){
+  const row=sel.closest('.resource-item');
+  const isPdf=sel.value==='pdf';
+  row.querySelector('.resource-url-wrap').style.display=isPdf?'none':'flex';
+  row.querySelector('.resource-file-wrap').style.display=isPdf?'flex':'none';
+}
+
+function handlePdfUpload(input){
+  const file=input.files[0];if(!file)return;
+  const row=input.closest('.resource-item');
+  const nameEl=row.querySelector('.resource-file-name');
+  const dataEl=row.querySelector('.resource-pdf-data');
+  // Auto-fill label if empty
+  const labelInput=row.querySelectorAll('input[type=text]')[0];
+  if(labelInput&&!labelInput.value.trim())labelInput.value=file.name.replace(/\.pdf$/i,'');
+  nameEl.textContent=file.name;
+  const reader=new FileReader();
+  reader.onload=e=>{dataEl.value=e.target.result;nameEl.title=file.name;};
+  reader.readAsDataURL(file);
+}
+
+function addPartnerRow(data){
+  const list=document.getElementById('modal-partner-list');
+  const row=document.createElement('div');row.className='partner-item';
+  const name=typeof data==='string'?data:(data?.name||'');
+  const url=typeof data==='object'?data?.url||'':'';
+  row.innerHTML=`<input class="partner-name-input" type="text" placeholder="Organization name" value="${escHtml(name)}">
+    <input class="partner-url-input" type="url" placeholder="Link URL (optional)" value="${escHtml(url)}">
+    <button class="resource-remove" onclick="this.closest('.partner-item').remove()" type="button">×</button>`;
+  list.appendChild(row);
+}
+
+// ════════════════════════════════════════════════════
+// GOAL MODAL
+// ════════════════════════════════════════════════════
+function openGoalModal(goalId){
+  const g=state.goals.find(x=>x.id===goalId);if(!g)return;
+  editingGoalId=goalId;
+  document.getElementById('goal-modal-name').textContent=g.label+': '+g.title;
+  document.getElementById('goal-modal-status').value=g.status;
+  const auto=g.autoProgress!==false;
+  document.getElementById('goal-auto-progress').checked=auto;
+  document.getElementById('goal-manual-progress').value=g.manualProgress!==null&&g.manualProgress!==undefined?g.manualProgress:'';
+  document.getElementById('goal-manual-progress-wrap').style.display=auto?'none':'block';
+  document.getElementById('goal-modal-description').value=g.description||'';
+  initGoalDeptOptions();
+  setGoalDeptSelections((g.departments||'').split(',').map(d=>d.trim()).filter(Boolean));
+  const rl=document.getElementById('goal-modal-resource-list');rl.innerHTML='';
+  (g.resources||[]).forEach(r=>addGoalResourceRow(r));
+  const pl=document.getElementById('goal-modal-partner-list');pl.innerHTML='';
+  (g.partners||[]).forEach(p=>addGoalPartnerRow(typeof p==='string'?{name:p,url:''}:p));
+  document.getElementById('goal-modal').classList.add('open');
+}
+
+function toggleGoalProgressInput(){
+  document.getElementById('goal-manual-progress-wrap').style.display=document.getElementById('goal-auto-progress').checked?'none':'block';
+}
+
+function saveGoal(){
+  if(!editingGoalId)return;
+  const g=state.goals.find(x=>x.id===editingGoalId);if(!g)return;
+  const auto=document.getElementById('goal-auto-progress').checked;
+  const mv=document.getElementById('goal-manual-progress').value;
+  logHistory('Goal: '+g.title,g.status,document.getElementById('goal-modal-status').value);
+  g.status=document.getElementById('goal-modal-status').value;
+  g.autoProgress=auto;
+  g.manualProgress=auto?null:(mv!==''?parseFloat(mv):null);
+  g.description=document.getElementById('goal-modal-description').value;
+  g.departments=getGoalDeptSelections().join(',');
+  g.resources=[];
+  document.querySelectorAll('#goal-modal-resource-list .resource-item').forEach(row=>{
+    const type2=row.querySelector('select').value;
+    const label=row.querySelectorAll('input[type=text]')[0].value.trim();
+    if(type2==='pdf'){const pdfData=row.querySelector('.resource-pdf-data')?.value||'';if(label&&pdfData)g.resources.push({type:'pdf',label,url:pdfData});}
+    else{const url=row.querySelector('.resource-url-wrap input')?.value.trim()||'';if(label&&url)g.resources.push({type:'link',label,url});}
+  });
+  g.partners=[];
+  document.querySelectorAll('#goal-modal-partner-list .partner-item').forEach(row=>{
+    const name=row.querySelector('.partner-name-input').value.trim();
+    const url=row.querySelector('.partner-url-input').value.trim();
+    if(name)g.partners.push({name,url});
+  });
+  g.lastUpdated=new Date().toISOString();
+  saveState();renderAll();renderGoalStatusGrid();closeModal('goal-modal');showToast('Goal updated','success');
+}
+
+// ════════════════════════════════════════════════════
+// CSV
+// ════════════════════════════════════════════════════
+function downloadTemplate(){
+  const h=['metric_id','metric_name','current_value','target','unit','trend','status','notes'];
+  const rows=state.metrics.map(m=>[m.id,`"${m.name}"`,m.value,m.target,m.unit,m.trend,m.status,`"${m.notes}"`]);
+  downloadFile([h.join(','),...rows.map(r=>r.join(','))].join('\n'),'richmond-map-template.csv','text/csv');showToast('Template downloaded');
+}
+function exportCSV(){
+  const h=['metric_id','metric_name','goal','pillar','current_value','baseline','target','unit','trend','status'];
+  const rows=state.metrics.map(m=>{
+    const goal=state.goals.find(g=>g.id===m.goalId);const pillar=goal?PILLARS.find(p=>p.id===goal.pillar):null;
+    return[m.id,`"${m.name}"`,`"${goal?goal.title:''}"`,`"${pillar?pillar.name:''}"`,m.value,m.baseline||'',m.target,m.unit,m.trend,m.status];
+  });
+  downloadFile([h.join(','),...rows.map(r=>r.join(','))].join('\n'),'richmond-map-export-'+new Date().toISOString().slice(0,10)+'.csv','text/csv');showToast('Exported','success');
+}
+function downloadFile(content,filename,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=filename;a.click();}
+function handleFileInput(e){const f=e.target.files[0];if(f)processCSV(f);}
+function handleDrop(e){
+  e.preventDefault();document.getElementById('csv-zone').classList.remove('drag-over');
+  const f=e.dataTransfer.files[0];if(f&&f.name.endsWith('.csv'))processCSV(f);else showToast('Please drop a CSV file','error');
+}
+function processCSV(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.trim().split('\n');if(lines.length<2){showToast('CSV empty','error');return;}
+    const headers=lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/"/g,''));
+    const data=lines.slice(1).map(line=>{const vals=line.split(',').map(v=>v.trim().replace(/^"|"$/g,''));return Object.fromEntries(headers.map((h,i)=>[h,vals[i]||'']));}).filter(r=>r.metric_id);
+    state.csvPreviewData=data;
+    document.getElementById('preview-head').innerHTML=headers.map(h=>`<th>${h}</th>`).join('');
+    document.getElementById('preview-body').innerHTML=data.slice(0,10).map(row=>`<tr>${headers.map(h=>`<td>${row[h]||''}</td>`).join('')}</tr>`).join('');
+    document.getElementById('csv-preview').style.display='block';showToast(`Preview: ${data.length} rows`);
+  };reader.readAsText(file);
+}
+function confirmImport(){
+  if(!state.csvPreviewData)return;
+  let updated=0,skipped=0;
+  state.csvPreviewData.forEach(row=>{
+    const m=state.metrics.find(x=>x.id===row.metric_id);if(!m){skipped++;return;}
+    if(row.current_value){logHistory(m.name,m.value,row.current_value,'CSV Import');m.value=row.current_value;}
+    if(row.target)m.target=row.target;if(row.trend)m.trend=row.trend;if(row.status)m.status=row.status;if(row.notes!==undefined)m.notes=row.notes;
+    m.lastUpdated=new Date().toISOString();updated++;
+  });
+  // Auto-update goal statuses based on newly imported metric statuses
+  const affectedGoals=new Set(state.csvPreviewData.map(r=>state.metrics.find(x=>x.id===r.metric_id)?.goalId).filter(Boolean));
+  affectedGoals.forEach(gid=>autoUpdateGoalStatus(gid));
+  saveState();renderAll();renderMetricsTable();renderHistory();cancelImport();showToast(`Imported ${updated} metrics${skipped?', '+skipped+' skipped':''}`,'success');
+}
+function cancelImport(){state.csvPreviewData=null;document.getElementById('csv-preview').style.display='none';document.getElementById('csv-file').value='';}
+
+// ════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════
+function closeModal(id){document.getElementById(id).classList.remove('open');editingMetricId=null;editingGoalId=null;}
+document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeModal('edit-modal');});
+document.getElementById('goal-modal').addEventListener('click',function(e){if(e.target===this)closeModal('goal-modal');});
+function showToast(msg,type=''){
+  const c=document.getElementById('toasts');const t=document.createElement('div');
+  t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3200);
+}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function confirmResetData(){
+  if(!currentUser||currentUser.role!=='owner'){showToast('Only Owners can reset data','error');return;}
+  if(confirm('Reset all metrics and goals to sample data? This cannot be undone.')){initSampleData();renderAll();showToast('Data reset','success');}
+}
+
+// ════════════════════════════════════════════════════
+// DEPARTMENT MULTI-SELECT
+// ════════════════════════════════════════════════════
+const DEPARTMENTS=[
+  "Mayor's Office",
+  "Chief Administrative Officer",
+  "Animal Care and Control",
+  "Assessor of Real Estate",
+  "Budget and Strategic Planning",
+  "Circuit Court",
+  "Citizen Service & Response/311",
+  "City Attorney's Office",
+  "City Auditor",
+  "City Clerk",
+  "City Council",
+  "City Treasurer",
+  "Commonwealth's Attorney",
+  "Economic Development",
+  "Elections",
+  "Emergency Communications",
+  "Finance",
+  "Fire and Emergency Services",
+  "Housing & Community Development",
+  "Human Resources",
+  "Information Technology",
+  "Inspector General",
+  "Justice Services",
+  "Juvenile & Domestic Relations Court",
+  "Minority Business Development",
+  "Neighborhood and Community Services",
+  "Office of Community Wealth Building",
+  "Office of Human Services",
+  "Office of Sustainability",
+  "Parks, Recreation and Community Facilities",
+  "Planning & Development Review",
+  "Police Department",
+  "Procurement Services",
+  "Public Utilities",
+  "Public Works",
+  "Richmond City Sheriff's Office",
+  "Richmond Public Library",
+  "Richmond Retirement",
+  "System Strategic Communications",
+  "Social Services"
+];
+
+let _deptSelected=new Set();
+
+function initDeptOptions(){
+  renderDeptOptions('');
+}
+
+function renderDeptOptions(filter){
+  const list=document.getElementById('dept-options-list');if(!list)return;
+  const q=filter.toLowerCase();
+  const filtered=DEPARTMENTS.filter(d=>!q||d.toLowerCase().includes(q));
+  list.innerHTML=filtered.map(d=>{
+    const sel=_deptSelected.has(d);
+    return`<label class="dept-option${sel?' selected':''}" onclick="event.stopPropagation()">
+      <input type="checkbox"${sel?' checked':''} onchange="toggleDept('${escHtml(d).replace(/'/g,'\\\'')}')" onclick="event.stopPropagation()">
+      ${escHtml(d)}
+    </label>`;
+  }).join('');
+}
+
+function filterDeptOptions(val){renderDeptOptions(val);}
+
+function toggleDept(name){
+  if(_deptSelected.has(name))_deptSelected.delete(name);
+  else _deptSelected.add(name);
+  const search=document.getElementById('dept-search');
+  renderDeptOptions(search?search.value:'');
+  renderDeptChips();
+  updateDeptTriggerText();
+}
+
+function renderDeptChips(){
+  const container=document.getElementById('dept-selected-chips');if(!container)return;
+  container.innerHTML=[..._deptSelected].map(d=>`
+    <span class="dept-selected-chip">${escHtml(d)}
+      <button class="dept-chip-remove" type="button" onclick="toggleDept('${escHtml(d).replace(/'/g,'\\\'')}')" title="Remove">×</button>
+    </span>`).join('');
+}
+
+function updateDeptTriggerText(){
+  const el=document.getElementById('dept-trigger-text');if(!el)return;
+  const count=_deptSelected.size;
+  if(count===0){el.textContent='Select departments…';el.classList.add('placeholder');}
+  else{el.textContent=count===1?[..._deptSelected][0]:`${count} departments selected`;el.classList.remove('placeholder');}
+}
+
+function toggleDeptDropdown(e){
+  e.stopPropagation();
+  const trigger=document.getElementById('dept-trigger');
+  const dropdown=document.getElementById('dept-dropdown');
+  const isOpen=dropdown.classList.contains('open');
+  if(isOpen){closeDeptDropdown();}
+  else{
+    trigger.classList.add('open');
+    dropdown.classList.add('open');
+    const search=document.getElementById('dept-search');
+    if(search){search.value='';renderDeptOptions('');}
+    setTimeout(()=>search&&search.focus(),50);
+  }
+}
+
+function closeDeptDropdown(){
+  document.getElementById('dept-trigger')?.classList.remove('open');
+  document.getElementById('dept-dropdown')?.classList.remove('open');
+}
+
+function setDeptSelections(arr){
+  _deptSelected=new Set(arr.filter(d=>DEPARTMENTS.includes(d)));
+  renderDeptOptions('');renderDeptChips();updateDeptTriggerText();
+}
+
+function getDeptSelections(){return[..._deptSelected];}
+
+// close dropdown when clicking outside
+document.addEventListener('click',function(e){
+  const ms=document.getElementById('dept-multiselect');
+  if(ms&&!ms.contains(e.target))closeDeptDropdown();
+  const gms=document.getElementById('goal-dept-multiselect');
+  if(gms&&!gms.contains(e.target))closeGoalDeptDropdown();
+});
+
+bootApp();
+</script>
+</body>
+</html>
